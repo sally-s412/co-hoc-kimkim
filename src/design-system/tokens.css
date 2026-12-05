@@ -1,0 +1,110 @@
+/* ——— NẾP VIỆT · design tokens ———
+   Giấy dó, mực, son, ngọc (men), đồng. Màu chữ đạt AA trên nền giấy. */
+:root {
+  --paper: #f5ecdd;
+  --paper-2: #ede1cc;
+  --paper-3: #e3d3b8;
+  --card: #fbf6ec;
+  --ink: #302b26;
+  --ink-2: #5a5046;
+  --ink-3: #7a6d60;
+  --line: #d6c5a6;
+  --line-strong: #b9a27c;
+  --son: #963e34; /* vermilion */
+  --son-deep: #7a2f27;
+  --son-tint: #f1dcd3;
+  --ngoc: #355e52; /* jade */
+  --ngoc-deep: #264840;
+  --ngoc-tint: #dbe6df;
+  --dong: #ad8546; /* bronze — chỉ trang trí, không dùng làm chữ */
+  --dong-text: #7b5c2a;
+  --dong-tint: #efe2c7;
+  --brick: #b5674b;
+  --roof: #6e3a2e;
+
+  --el-moc: #4f7a4a;
+  --el-hoa: #a8442f;
+  --el-tho: #9a7430;
+  --el-kim: #6d6a64;
+  --el-thuy: #2f5470;
+
+  --font-serif: 'Noto Serif', 'Noto Serif Vietnamese', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --fs-body: 1.0625rem; /* 17px */
+  --fs-small: 0.9375rem; /* 15px — chỉ cho nhãn phụ */
+  --fs-h1: clamp(1.75rem, 1.3rem + 2vw, 2.6rem);
+  --fs-h2: clamp(1.35rem, 1.15rem + 0.9vw, 1.75rem);
+  --fs-h3: 1.2rem;
+
+  --r-1: 6px;
+  --r-2: 12px;
+  --r-3: 20px;
+  --shadow-1: 0 1px 0 rgba(48, 43, 38, 0.06), 0 2px 8px rgba(48, 43, 38, 0.06);
+  --shadow-2: 0 10px 30px rgba(48, 43, 38, 0.16);
+  --space: 16px;
+  --nav-h: 68px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--paper);
+}
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0 0 0.4em;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+h1 { font-size: var(--fs-h1); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); }
+p { margin: 0 0 0.8em; text-wrap: pretty; }
+a { color: var(--son); text-underline-offset: 3px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+img, svg { display: block; max-width: 100%; }
+
+:focus-visible {
+  outline: 3px solid var(--ngoc);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: 8px; top: -60px; background: var(--ink); color: var(--paper); padding: 10px 14px; border-radius: 8px; z-index: 100;
+}
+.skip-link:focus { top: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
