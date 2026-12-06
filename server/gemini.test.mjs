@@ -1,7 +1,7 @@
 // Adapter Gemini: chuyển đổi schema, hội thoại nhiều bước có thoughtSignature, phân tích phản hồi.
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { buildGeminiRequest, mapGeminiError, parseGeminiResponse, toGeminiContents, toGeminiSchema } from './gemini.mjs'
+import { buildGeminiRequest, errorDetail, mapGeminiError, parseGeminiResponse, toGeminiContents, toGeminiSchema } from './gemini.mjs'
 
 const SPEC = JSON.parse(readFileSync(new URL('../shared/kimkim-ai.json', import.meta.url), 'utf8'))
 
@@ -70,6 +70,8 @@ describe('parseGeminiResponse', () => {
   })
   it('mapGeminiError', () => {
     expect(mapGeminiError(429, {}).code).toBe('quota_exhausted')
-    expect(mapGeminiError(400, { error: { message: 'User location is not supported for the API use.' } }).code).toBe('provider_region')
+    expect(mapGeminiError(400, { error: { status: 'FAILED_PRECONDITION', message: 'User location is not supported for the API use.' } }).code).toBe('provider_region')
+    expect(mapGeminiError(400, { error: { status: 'INVALID_ARGUMENT', message: 'Invalid value at contents[1].parts[0] (location)' } }).code).toBe('provider_error')
+    expect(errorDetail(400, { error: { status: 'X', message: 'bad key AIzaSyABC123' } })).toBe('400 X: bad key [key]')
   })
 })

@@ -180,6 +180,7 @@ describe('createHandler', () => {
     const h = createHandler({ env, fetchImpl: f, now: () => t })
     const a = await call(h, { method: 'GET', url: '/api/kimkim/health?probe=1' })
     expect(a.json.probe).toEqual({ ok: true, function_calling: true, thought_signature: true })
+    expect(f.mock.calls[0][0]).toContain(':generateContent')
     await call(h, { method: 'GET', url: '/api/kimkim/health?probe=1' })
     expect(f).toHaveBeenCalledTimes(1)
     t = 11 * 60 * 1000

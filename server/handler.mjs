@@ -1,7 +1,7 @@
 // Xử lý /api/kimkim/* — tách riêng để kiểm thử được (fetch và đồng hồ có thể thay thế).
 import { readFileSync } from 'node:fs'
 import { validate } from '../shared/schema.js'
-import { GEMINI_BASE, GEMINI_DEFAULT_MODEL, buildGeminiRequest, geminiTools, mapGeminiError, parseGeminiResponse } from './gemini.mjs'
+import { GEMINI_BASE, GEMINI_DEFAULT_MODEL, buildGeminiRequest, errorDetail, geminiTools, mapGeminiError, parseGeminiResponse } from './gemini.mjs'
 
 const SPEC = JSON.parse(readFileSync(new URL('../shared/kimkim-ai.json', import.meta.url), 'utf8'))
 const L = SPEC.limits
@@ -209,7 +209,10 @@ export function createHandler({ env, fetchImpl = globalThis.fetch, now = () => D
       const r = await callGemini(payload, ac.signal)
       clearTimeout(t)
       const data = await r.json().catch(() => ({}))
-      if (!r.ok) result = { ok: false, code: mapGeminiError(r.status, data).code }
+      if (!r.ok) {
+        result = { ok: false, code: mapGeminiError(r.status, data).code, detail: errorDetail(r.status, data) }
+        if (env.KIMKIM_QUIET !== '1') console.log(`[kimkim-ai] probe failed ${result.detail}`)
+      }
       else {
         const p = parseGeminiResponse(data)
         const fc = p.blocks.find((b) => b.type === 'tool_use')
@@ -265,8 +268,9 @@ export function createHandler({ env, fetchImpl = globalThis.fetch, now = () => D
     try {
       const upstream = await callGemini(buildGeminiRequest({ system: buildSystem(v.value), messages: v.value.messages, specTools: SPEC.tools, forceAnswer, maxOutputTokens: maxOut }), ac.signal)
       if (!upstream.ok) {
-        const e = mapGeminiError(upstream.status, await upstream.json().catch(() => ({})))
-        log(upstream.status, e.code, now() - started)
+        const eb = await upstream.json().catch(() => ({}))
+        const e = mapGeminiError(upstream.status, eb)
+        log(upstream.status, `${e.code} (${errorDetail(upstream.status, eb)})`, now() - started)
         const ra = upstream.headers.get?.('retry-after')
         return err(res, e.http, e.code, e.message, { ...cors, ...(ra ? { 'retry-after': ra } : {}) })
       }
