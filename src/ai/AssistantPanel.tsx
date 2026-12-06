@@ -63,7 +63,7 @@ function Consent() {
       <ul>
         <li><b>Được gửi đi:</b> câu hỏi bạn gõ, tên màn hình đang xem và kết quả tính toán cần cho câu trả lời.</li>
         <li><b>Hồ sơ ngày sinh</b> chỉ được gửi khi bạn bật chia sẻ cho từng hồ sơ (ngày, giờ, giới tính và lá số tính ra). Tên thật không được gửi — hồ sơ được gọi là "Hồ sơ A, B".</li>
-        <li><b>Đi qua:</b> máy chủ KimKim (không lưu nội dung) và nhà cung cấp mô hình Anthropic, xử lý theo chính sách của họ.</li>
+        <li><b>Đi qua:</b> máy chủ KimKim (không lưu nội dung) và <b>Google Gemini API, gói miễn phí</b>. Theo bảng giá của Google, dữ liệu gửi qua gói miễn phí có thể được Google dùng để cải thiện sản phẩm, và có thể được người của Google xem xét theo điều khoản Gemini API. Đừng gõ thông tin bạn không muốn chia sẻ với Google.</li>
         <li><b>Không gửi:</b> các hồ sơ khác, Sổ tay, câu hỏi khi gieo quẻ/xin xăm.</li>
       </ul>
       <p className="small muted">Lời đáp là diễn giải của AI, có thể sai; dữ kiện tính toán luôn lấy từ bộ tính của KimKim. Bạn có thể tắt đồng ý ở trang Giới thiệu.</p>
@@ -113,7 +113,7 @@ function TurnView({ t }: { t: Turn }) {
       {t.status === 'error' && t.error && (
         <div className="ai-error" role={t.error.code === 'cancelled' ? undefined : 'alert'}>
           <p>{t.error.message}{t.error.retryAfter ? ` (thử lại sau khoảng ${Math.ceil(t.error.retryAfter / 60)} phút)` : ''}</p>
-          {t.error.code !== 'not_configured' && <button className="btn btn-secondary btn-sm" onClick={() => retry(t.id)}>Thử lại</button>}
+          {!['not_configured', 'quota_exhausted', 'provider_auth', 'model_unavailable', 'provider_region'].includes(t.error.code) && <button className="btn btn-secondary btn-sm" onClick={() => retry(t.id)}>Thử lại</button>}
         </div>
       )}
       {t.status === 'done' && t.a && (
@@ -176,6 +176,15 @@ export function AssistantPanel({ variant }: { variant: 'panel' | 'page' }) {
             </div>
           )}
           {a.status === 'unreachable' && <CuratedFallback curated={sc?.curated} reason="Trong lúc chờ, đây là phần giải thích soạn sẵn:" />}
+          {(a.status === 'quota' || a.status === 'unavailable') && (
+            <>
+              <div className="ai-error" role="status">
+                <p>{a.statusNote ?? (a.status === 'quota' ? 'KimKim AI đã hết hạn mức miễn phí lúc này.' : 'KimKim AI tạm thời không dùng được.')}</p>
+                <button className="btn btn-secondary btn-sm" onClick={a.recheck}>Thử kết nối lại</button>
+              </div>
+              <CuratedFallback curated={sc?.curated} reason="Trong lúc này, đây là phần giải thích soạn sẵn (không phải câu trả lời AI):" />
+            </>
+          )}
           {ready && <ShareRow />}
           <div className="ai-list" ref={listRef} aria-live="polite">
             {a.turns.map((t) => <TurnView key={t.id} t={t} />)}

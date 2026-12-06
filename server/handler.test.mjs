@@ -24,7 +24,8 @@ function mockRes() {
 }
 const call = async (h, opts) => { const res = mockRes(); await h(mockReq(opts), res); return { status: res.status, json: res.body ? JSON.parse(res.body) : null, headers: res.headers } }
 const goodBody = { messages: [{ role: 'user', content: 'Hôm nay là ngày gì?' }], context: { screen: 'home' }, shared_profiles: [], today: '2026-12-06' }
-const env = { ANTHROPIC_API_KEY: 'sk-test-secret', KIMKIM_QUIET: '1' }
+const env = { GEMINI_API_KEY: 'AIza-test-secret', KIMKIM_QUIET: '1' }
+const gText = (text, extra = {}) => new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text }] }, finishReason: 'STOP', ...extra }], usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5 } }), { status: 200 })
 
 describe('validateChatRequest', () => {
   it('Nhận yêu cầu hợp lệ', () => expect(validateChatRequest(goodBody).ok).toBe(true))
@@ -97,57 +98,104 @@ describe('createHandler', () => {
   })
   it('Yêu cầu quá lớn → 413; JSON hỏng → 400', async () => {
     const h = createHandler({ env, fetchImpl: vi.fn() })
-    expect((await call(h, { body: 'x'.repeat(60000) })).status).toBe(413)
+    expect((await call(h, { body: 'x'.repeat(100000) })).status).toBe(413)
     expect((await call(h, { body: '{oops' })).status).toBe(400)
   })
-  it('Trả lời thường: gửi đúng tham số giới hạn, không lộ khoá ra phản hồi', async () => {
-    const f = vi.fn(async (_u, init) => {
+  it('Trả lời thường: gọi đúng endpoint Gemini, khoá ở header, không lộ khoá ra phản hồi', async () => {
+    const f = vi.fn(async (url, init) => {
+      expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent')
+      expect(url).not.toContain('key=')
+      expect(init.headers['x-goog-api-key']).toBe('AIza-test-secret')
       const b = JSON.parse(init.body)
-      expect(b.max_tokens).toBeLessThanOrEqual(1100)
-      expect(b.tools.map((t) => t.name)).toContain('calculate_tuvi')
-      expect(b.system).toContain('Không bao giờ tự điền giờ sinh')
-      return new Response(JSON.stringify({ content: [{ type: 'text', text: '**Tóm lại** — ok' }], stop_reason: 'end_turn' }), { status: 200 })
+      expect(b.generationConfig.maxOutputTokens).toBeLessThanOrEqual(1200)
+      expect(b.tools[0].functionDeclarations.map((t) => t.name)).toContain('calculate_tuvi')
+      expect(b.toolConfig.functionCallingConfig.mode).toBe('AUTO')
+      expect(b.systemInstruction.parts[0].text).toContain('Không bao giờ tự điền giờ sinh')
+      expect(b.contents[0]).toEqual({ role: 'user', parts: [{ text: 'Hôm nay là ngày gì?' }] })
+      return gText('**Tóm lại** — ok')
     })
     const h = createHandler({ env, fetchImpl: f })
     const r = await call(h, { body: goodBody })
     expect(r.status).toBe(200)
-    expect(r.json.type).toBe('answer')
-    expect(JSON.stringify(r)).not.toContain('sk-test-secret')
+    expect(r.json).toMatchObject({ type: 'answer', text: '**Tóm lại** — ok', truncated: false })
+    expect(JSON.stringify(r)).not.toContain('AIza-test-secret')
     expect(r.headers['access-control-allow-origin']).toBe(ORIGIN)
   })
-  it('Lệnh gọi công cụ được kiểm tra rồi chuyển về trình duyệt', async () => {
-    const f = vi.fn(async () => new Response(JSON.stringify({ content: [{ type: 'tool_use', id: 'tu_9', name: 'calculate_tuvi', input: { profile_id: 'sample-an' } }], stop_reason: 'tool_use' }), { status: 200 }))
-    const r = await call(createHandler({ env, fetchImpl: f }), { body: goodBody })
+  it('KIMKIM_MODEL cấu hình được', async () => {
+    const f = vi.fn(async (url) => { expect(url).toContain('/models/gemini-2.5-flash-lite:generateContent'); return gText('ok') })
+    await call(createHandler({ env: { ...env, KIMKIM_MODEL: 'gemini-2.5-flash-lite' }, fetchImpl: f }), { body: goodBody, ip: '3.3.3.1' })
+    expect(f).toHaveBeenCalledOnce()
+  })
+  it('functionCall → tool_calls, giữ thoughtSignature và id', async () => {
+    const f = vi.fn(async () => new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ functionCall: { id: 'fc_1', name: 'calculate_tuvi', args: { profile_id: 'sample-an' } }, thoughtSignature: 'c2lnQQ==' }] }, finishReason: 'STOP' }] }), { status: 200 }))
+    const r = await call(createHandler({ env, fetchImpl: f }), { body: goodBody, ip: '3.3.3.2' })
     expect(r.json.type).toBe('tool_calls')
+    expect(r.json.assistant[0]).toEqual({ type: 'tool_use', id: 'fc_1', name: 'calculate_tuvi', input: { profile_id: 'sample-an' }, sig: 'c2lnQQ==' })
     expect(r.json.calls[0]).toMatchObject({ name: 'calculate_tuvi', valid: true })
   })
-  it('Vòng cuối buộc trả lời (tool_choice none)', async () => {
+  it('Vòng cuối buộc trả lời (functionCallingConfig NONE)', async () => {
     const m = [{ role: 'user', content: 'q' }]
     for (let i = 0; i < 3; i++) {
       m.push({ role: 'assistant', content: [{ type: 'tool_use', id: `t${i}`, name: 'lookup_glossary', input: { term: 'x' } }] })
       m.push({ role: 'user', content: [{ type: 'tool_result', tool_use_id: `t${i}`, content: '{}' }] })
     }
     const f = vi.fn(async (_u, init) => {
-      expect(JSON.parse(init.body).tool_choice).toEqual({ type: 'none' })
-      return new Response(JSON.stringify({ content: [{ type: 'text', text: 'xong' }] }), { status: 200 })
+      expect(JSON.parse(init.body).toolConfig.functionCallingConfig.mode).toBe('NONE')
+      return gText('xong')
     })
     expect((await call(createHandler({ env, fetchImpl: f }), { body: { messages: m } })).json.type).toBe('answer')
   })
-  it('Lỗi nhà cung cấp → mã lỗi rõ ràng', async () => {
-    for (const [up, code] of [[429, 'provider_busy'], [401, 'provider_auth'], [500, 'provider_error']]) {
-      const h = createHandler({ env, fetchImpl: async () => new Response('{}', { status: up }) })
-      expect((await call(h, { body: goodBody, ip: `9.9.9.${up}` })).json.error.code).toBe(code)
+  it('Lỗi Gemini → mã lỗi rõ ràng; hết quota → quota_exhausted (429)', async () => {
+    const cases = [
+      [429, { error: { status: 'RESOURCE_EXHAUSTED', message: 'Quota exceeded' } }, 'quota_exhausted', 429],
+      [400, { error: { status: 'INVALID_ARGUMENT', message: 'API key not valid. Please pass a valid API key.' } }, 'provider_auth', 503],
+      [403, { error: { status: 'PERMISSION_DENIED' } }, 'provider_auth', 503],
+      [404, { error: { status: 'NOT_FOUND', message: 'models/x is not found' } }, 'model_unavailable', 503],
+      [503, { error: { status: 'UNAVAILABLE' } }, 'provider_busy', 503],
+      [400, { error: { status: 'INVALID_ARGUMENT', message: 'bad' } }, 'provider_error', 502],
+    ]
+    let i = 0
+    for (const [up, body, code, http] of cases) {
+      const h = createHandler({ env, fetchImpl: async () => new Response(JSON.stringify(body), { status: up }) })
+      const r = await call(h, { body: goodBody, ip: `9.9.9.${i++}` })
+      expect([r.json.error.code, r.status]).toEqual([code, http])
     }
     const h = createHandler({ env, fetchImpl: async () => { throw new Error('ECONNRESET') } })
     expect((await call(h, { body: goodBody, ip: '8.8.8.8' })).json.error.code).toBe('network')
+  })
+  it('Bị chặn an toàn / rỗng → báo lỗi, không bịa câu trả lời', async () => {
+    const blocked = createHandler({ env, fetchImpl: async () => new Response(JSON.stringify({ promptFeedback: { blockReason: 'SAFETY' } }), { status: 200 }) })
+    expect((await call(blocked, { body: goodBody, ip: '6.6.6.1' })).json.error.code).toBe('blocked')
+    const empty = createHandler({ env, fetchImpl: async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [] }, finishReason: 'STOP' }] }), { status: 200 }) })
+    expect((await call(empty, { body: goodBody, ip: '6.6.6.2' })).json.error.code).toBe('empty_answer')
+    const trunc = createHandler({ env, fetchImpl: async () => gText('dài…', { finishReason: 'MAX_TOKENS' }) })
+    expect((await call(trunc, { body: goodBody, ip: '6.6.6.3' })).json.truncated).toBe(true)
+  })
+  it('Health probe gọi tối đa 1 lần / 10 phút và báo khả năng function calling', async () => {
+    let t = 0
+    const f = vi.fn(async (_u, init) => {
+      expect(JSON.parse(init.body).toolConfig.functionCallingConfig.mode).toBe('ANY')
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ functionCall: { name: 'lookup_glossary', args: { term: 'Can Chi' } }, thoughtSignature: 'eA==' }] }, finishReason: 'STOP' }] }), { status: 200 })
+    })
+    const h = createHandler({ env, fetchImpl: f, now: () => t })
+    const a = await call(h, { method: 'GET', url: '/api/kimkim/health?probe=1' })
+    expect(a.json.probe).toEqual({ ok: true, function_calling: true, thought_signature: true })
+    await call(h, { method: 'GET', url: '/api/kimkim/health?probe=1' })
+    expect(f).toHaveBeenCalledTimes(1)
+    t = 11 * 60 * 1000
+    await call(h, { method: 'GET', url: '/api/kimkim/health?probe=1' })
+    expect(f).toHaveBeenCalledTimes(2)
   })
   it('Hết thời gian chờ → 504', async () => {
     const f = (_u, init) => new Promise((_, rej) => init.signal.addEventListener('abort', () => rej(new Error('aborted'))))
     const h = createHandler({ env: { ...env, KIMKIM_TIMEOUT_MS: '30' }, fetchImpl: f })
     expect((await call(h, { body: goodBody, ip: '7.7.7.7' })).status).toBe(504)
   })
-  it('Vượt giới hạn tốc độ → 429 kèm retry-after', async () => {
-    const h = createHandler({ env: { ...env, KIMKIM_RATE_PER_10MIN: '1' }, fetchImpl: async () => new Response(JSON.stringify({ content: [{ type: 'text', text: 'ok' }] }), { status: 200 }) })
+  it('Vượt giới hạn tốc độ → 429 kèm retry-after; hết hạn mức ngày → quota_exhausted', async () => {
+    const d = createHandler({ env: { ...env, KIMKIM_DAILY_CAP: '1' }, fetchImpl: async () => gText('ok') })
+    await call(d, { body: goodBody, ip: '5.5.4.1' })
+    expect((await call(d, { body: goodBody, ip: '5.5.4.2' })).json.error.code).toBe('quota_exhausted')
+    const h = createHandler({ env: { ...env, KIMKIM_RATE_PER_10MIN: '1' }, fetchImpl: async () => gText('ok') })
     await call(h, { body: goodBody, ip: '5.5.5.5' })
     const r = await call(h, { body: goodBody, ip: '5.5.5.5' })
     expect(r.status).toBe(429)
@@ -155,9 +203,11 @@ describe('createHandler', () => {
   })
   it('Không ghi nội dung câu hỏi vào log', async () => {
     const spy = vi.spyOn(console, 'log').mockImplementation(() => {})
-    const h = createHandler({ env: { ANTHROPIC_API_KEY: 'k' }, fetchImpl: async () => new Response(JSON.stringify({ content: [{ type: 'text', text: 'ok' }] }), { status: 200 }) })
+    const h = createHandler({ env: { GEMINI_API_KEY: 'AIza-k' }, fetchImpl: async () => gText('ok') })
     await call(h, { body: { messages: [{ role: 'user', content: 'BÍ-MẬT sinh 15/8/1992' }] }, ip: '4.4.4.4' })
-    expect(spy.mock.calls.flat().join(' ')).not.toContain('BÍ-MẬT')
+    const logged = spy.mock.calls.flat().join(' ')
+    expect(logged).not.toContain('BÍ-MẬT')
+    expect(logged).not.toContain('AIza-k')
     spy.mockRestore()
   })
 })

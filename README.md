@@ -1,7 +1,7 @@
 # KimKim Cổ Học
 
 Web app tiếng Việt (React + TypeScript + Vite): Tử Vi, Bát Tự, Tương hợp, Kinh Dịch, Xin xăm, Lịch âm, Chọn ngày, Sổ tay.
-Dữ liệu chỉ lưu trên thiết bị (localStorage). Không đăng nhập. Tính toán chạy trên trình duyệt; riêng KimKim AI đi qua một máy chủ nhỏ (`server/`).
+Dữ liệu chỉ lưu trên thiết bị (localStorage). Không đăng nhập. Tính toán chạy trên trình duyệt; riêng KimKim AI đi qua một máy chủ nhỏ (`server/`) tới Google Gemini API.
 
 ## Chạy
 ```bash
@@ -14,19 +14,37 @@ npx vite preview   # xem bản dựng
 `dist/` là site tĩnh, triển khai được lên bất kỳ host tĩnh nào (Netlify, Vercel, GitHub Pages, Cloudflare Pages).
 Đặt `VITE_APP_URL=https://…` khi build để nút "Chép liên kết app" và ảnh chia sẻ trỏ đúng địa chỉ công khai.
 
-## KimKim AI (tuỳ chọn)
-- `server/` — máy chủ Node không phụ thuộc (`node server/index.mjs`): giữ khoá API, kiểm tra yêu cầu, giới hạn tốc độ/kích thước/số vòng công cụ, chuyển tiếp tới Anthropic Messages API. Không ghi log nội dung.
+## KimKim AI (tuỳ chọn) — Google Gemini API, Free Tier
+- `server/` — máy chủ Node không phụ thuộc (`node server/index.mjs`). `server/gemini.mjs` là adapter Gemini `generateContent` với function calling: chuyển khối trung lập (text / tool_use / tool_result) ⇄ `functionCall` / `functionResponse`, giữ nguyên `thoughtSignature` (bắt buộc với Gemini 3). Khoá gửi qua header `x-goog-api-key`, không bao giờ nằm trong URL, log hay frontend.
 - `shared/kimkim-ai.json` — hợp đồng công cụ (tên, JSON Schema, giới hạn) dùng chung cho trình duyệt và máy chủ.
 - `src/ai/tools.ts` — công cụ chạy trên trình duyệt quanh các engine; chỉ đọc; chỉ dùng hồ sơ người dùng đã bật chia sẻ.
-- Biến môi trường máy chủ: `ANTHROPIC_API_KEY` (bắt buộc), `KIMKIM_MODEL` (mặc định `claude-haiku-5-5`), `KIMKIM_ALLOWED_ORIGINS`, `KIMKIM_RATE_PER_10MIN` (30), `KIMKIM_RATE_PER_DAY` (150), `KIMKIM_DAILY_CAP` (1500), `KIMKIM_TIMEOUT_MS` (45000), `SERVE_STATIC=1` để phục vụ luôn `dist/`.
-- Biến khi build frontend: `VITE_KIMKIM_API=https://<máy-chủ-ai>`. Không đặt → giao diện AI hiện nội dung soạn sẵn có gắn nhãn.
-- Chạy thử cục bộ: `ANTHROPIC_API_KEY=… node server/index.mjs` rồi `npm run dev` (Vite proxy `/api` → :8787).
+- Hết hạn mức (Gemini 429 hoặc giới hạn ngày của KimKim): trả `quota_exhausted`, giao diện tạm dừng AI và hiện phần giải thích soạn sẵn có nhãn — không giả lập câu trả lời.
+- Quyền riêng tư: theo bảng giá Gemini API, dữ liệu ở Free Tier có thể được Google dùng để cải thiện sản phẩm; màn hình đồng ý và trang Giới thiệu đã nêu rõ.
+
+### Biến môi trường (Render → Environment của dịch vụ máy chủ AI)
+| Biến | Mặc định | Ghi chú |
+|---|---|---|
+| `GEMINI_API_KEY` | — | **Bắt buộc.** Tạo ở Google AI Studio (aistudio.google.com → Get API key) trên dự án **không bật billing** để chỉ dùng Free Tier. Chỉ nhập trực tiếp trên Render. |
+| `KIMKIM_MODEL` | `gemini-3.5-flash-lite` | Model có Free Tier (theo bảng giá chính thức). Có thể đổi sang `gemini-3.1-flash-lite`… |
+| `KIMKIM_RATE_PER_10MIN` | 20 | lượt gọi / IP / 10 phút |
+| `KIMKIM_RATE_PER_DAY` | 60 | lượt gọi / IP / ngày |
+| `KIMKIM_DAILY_CAP` | 400 | tổng lượt gọi / ngày của máy chủ (một câu hỏi = 1–4 lượt) |
+| `KIMKIM_MAX_OUTPUT_TOKENS` | 1200 | tối đa 2048 |
+| `KIMKIM_TIMEOUT_MS` | 45000 | |
+| `KIMKIM_ALLOWED_ORIGINS` | trang chính + localhost | danh sách nguồn được gọi API |
+| `SERVE_STATIC` | — | `1` để phục vụ luôn `dist/` |
+
+Hạn mức Free Tier thật (RPM/TPM/RPD) xem trong Google AI Studio; áp theo dự án, RPD đặt lại lúc nửa đêm giờ Thái Bình Dương.
+Kiểm tra kết nối & function calling (tối đa 1 lần gọi Gemini / 10 phút): `GET /api/kimkim/health?probe=1`.
+
+Frontend: build với `VITE_KIMKIM_API=https://<máy-chủ-ai>`. Không đặt → giao diện AI hiện nội dung soạn sẵn có gắn nhãn.
+Chạy thử cục bộ: `GEMINI_API_KEY=… node server/index.mjs` rồi `npm run dev` (Vite proxy `/api` → :8787).
 
 ## Kiểm thử
 - `src/engines/reference.test.ts` — đối chiếu **nguồn độc lập** (lịch công bố, mốc can chi, lá số công bố, bảng giáo khoa Tử Vi/Tứ Hoá, Văn Vương).
 - `src/engines/engines.test.ts` — nhất quán nội bộ (đổi qua lại, cấu trúc bảng…).
 - `src/engines/fixes.test.ts` — hồi quy cho các lỗi đã sửa.
-- `src/ai/tools.test.ts`, `server/handler.test.mjs` — schema công cụ, quyền hồ sơ, giới hạn, lỗi nhà cung cấp, không lộ khoá/không log nội dung.
+- `src/ai/tools.test.ts`, `server/handler.test.mjs`, `server/gemini.test.mjs` — schema công cụ, quyền hồ sơ, adapter Gemini (thoughtSignature, functionResponse), giới hạn, hết quota, lỗi nhà cung cấp, không lộ khoá/không log nội dung.
 
 ## Cấu trúc
 - `src/engines/` — tính toán xác định: `astro` (Meeus), `lunar` (âm lịch VN), `canchi`, `bazi`, `tuvi` (bọc iztro), `iching`, `almanac`, `compat`, `tz`. Kiểm thử: `engines.test.ts`.

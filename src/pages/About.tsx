@@ -125,7 +125,7 @@ function PrivacySection() {
       <ul className="small">
         <li><b>Hồ sơ, Sổ tay, quẻ đã gieo</b> lưu trong bộ nhớ của trình duyệt trên thiết bị này (localStorage). Không có tài khoản, không đồng bộ, không gửi lên máy chủ.</li>
         <li><b>Tính toán</b> (âm lịch, Bát Tự, Tử Vi, Kinh Dịch, chọn ngày) chạy ngay trên thiết bị.</li>
-        <li><b>KimKim AI</b> là ngoại lệ: khi bạn hỏi, câu hỏi và dữ liệu cần thiết được gửi qua máy chủ KimKim tới nhà cung cấp mô hình (Anthropic). Hồ sơ ngày sinh chỉ được gửi khi bạn bật chia sẻ cho từng hồ sơ; tên thật không được gửi. Máy chủ KimKim không ghi lại nội dung hỏi đáp. Hội thoại AI chỉ giữ trong tab đang mở, không tự lưu và không tự đưa vào ảnh chia sẻ.</li>
+        <li><b>KimKim AI</b> là ngoại lệ: khi bạn hỏi, câu hỏi và dữ liệu cần thiết được gửi qua máy chủ KimKim tới Google Gemini API (gói miễn phí). Theo bảng giá Gemini API, dữ liệu ở gói miễn phí có thể được Google dùng để cải thiện sản phẩm và có thể được người của Google xem xét. Hồ sơ ngày sinh chỉ được gửi khi bạn bật chia sẻ cho từng hồ sơ; tên thật không được gửi. Máy chủ KimKim không ghi lại nội dung hỏi đáp. Khi hết hạn mức miễn phí, app chuyển về phần giải thích soạn sẵn. Hội thoại AI chỉ giữ trong tab đang mở, không tự lưu và không tự đưa vào ảnh chia sẻ.</li>
         <li><b>Ảnh chia sẻ</b> mặc định ẩn tên, ngày giờ sinh và câu hỏi riêng; bạn xem trước đúng nội dung trước khi tải. KimKim không tạo đường dẫn kết quả công khai.</li>
       </ul>
       <div className="btn-row">

@@ -1,5 +1,5 @@
 // KimKim AI — máy chủ nhỏ (Node ≥ 20, không phụ thuộc thư viện ngoài).
-// Nhiệm vụ: giữ khoá nhà cung cấp AI ở biến môi trường, kiểm tra/giới hạn yêu cầu, chuyển tiếp tới Anthropic Messages API.
+// Nhiệm vụ: giữ khoá Gemini API ở biến môi trường, kiểm tra/giới hạn yêu cầu, chuyển tiếp tới Gemini generateContent (function calling).
 // Công cụ (tính lá số, lịch…) CHẠY TRÊN TRÌNH DUYỆT; máy chủ chỉ chuyển yêu cầu gọi công cụ đã được kiểm tra về cho trình duyệt.
 // Không ghi log nội dung hội thoại, ngày sinh hay câu hỏi. Chỉ log mã lỗi/thời lượng ở mức tổng quát.
 import { createServer } from 'node:http'
@@ -48,5 +48,5 @@ createServer(async (req, res) => {
   if (SERVE_STATIC) return serveStatic(req, res)
   res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('KimKim AI API')
 }).listen(PORT, () => {
-  console.log(`[kimkim-ai] listening on :${PORT} · provider ${process.env.ANTHROPIC_API_KEY ? 'configured' : 'NOT configured'}`)
+  console.log(`[kimkim-ai] listening on :${PORT} · provider ${process.env.GEMINI_API_KEY ? 'gemini configured' : 'gemini NOT configured'}`)
 })

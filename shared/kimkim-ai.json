@@ -1,7 +1,7 @@
 {
   "version": "2026-12-06",
   "limits": {
-    "maxRequestBytes": 48000,
+    "maxRequestBytes": 96000,
     "maxMessages": 24,
     "maxUserTextChars": 1200,
     "maxAssistantTextChars": 6000,
@@ -9,7 +9,7 @@
     "maxContextChars": 6000,
     "maxToolRoundsPerQuestion": 3,
     "maxToolCallsPerRound": 4,
-    "maxOutputTokens": 1100
+    "maxOutputTokens": 1200
   },
   "tools": [
     {
