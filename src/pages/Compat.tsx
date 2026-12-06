@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Disclosure, KimKimExplains, Notice, PageHead, Segmented, useToast } from '../design-system/ui'
-import { IcSave, IcShare, IcSwap } from '../design-system/icons'
+import { Disclosure, KimKimExplains, Notice, Stage, Segmented, SourceTag, useToast } from '../design-system/ui'
+import { useAssistantScreen } from '../ai/assistant'
+import { AskKimKim } from '../ai/AssistantPanel'
+import { IcSave, IcShare } from '../design-system/icons'
 import { ProfilePicker } from './Profiles'
 import { baziFor, getProfile, profileLabel, resolveProfile } from '../profiles/profiles'
 import { CONTEXTS, PROMPTS, compareByBazi, compareByYear, type CompatContext, type MethodResult } from '../engines/compat'
@@ -45,6 +47,7 @@ function MethodSection({ m, ctx }: { m: MethodResult; ctx: CompatContext }) {
     <section className="panel reading compat-method">
       <div className="eyebrow">Phương pháp</div>
       <h2 style={{ fontSize: '1.3rem' }}>{m.title}</h2>
+      <div className="src-row"><SourceTag kind="calc">Quan sát: tra bảng cố định</SourceTag></div>
       <p className="small muted">{m.basis}</p>
       <div className="compat-cols">
         <div>
@@ -98,11 +101,26 @@ export default function CompatPage() {
   const onlyYear = a.mode === 'year' || b.mode === 'year'
   const incompleteTime = [pa, pb].some((p) => p && p.timeMode === 'unknown')
 
+  useAssistantScreen(
+    shown && results
+      ? {
+          screen: 'compat',
+          title: `Tương hợp · ${CONTEXTS.find((c) => c.id === ctx)!.label}`,
+          profileIds: [pa?.id, pb?.id].filter(Boolean) as string[],
+          facts: { context: ctx, mode: onlyYear ? 'chỉ năm sinh' : 'hồ sơ', year_a: yearA, year_b: yearB, year_method_observations: results.year.observations.map((o) => `${o.tone}: ${o.title} — ${o.reason}`) },
+          prefetch: pa && pb ? [{ name: 'compare_profiles', input: { profile_a_id: pa.id, profile_b_id: pb.id, method: 'both', context: ctx } }] : [],
+          suggestions: ['So sánh hai hồ sơ này: điểm dễ hoà và điểm nên trò chuyện', 'Vì sao hai phương pháp cho tín hiệu khác nhau?', 'Gợi ý cách trò chuyện về điểm khác biệt lớn nhất'],
+          curated: { simple: 'Mỗi cặp đều có điểm dễ hoà và điểm cần nói chuyện nhiều hơn. Kết quả này giúp gọi tên chúng, không chấm điểm mối quan hệ.', why: 'Mỗi dòng ghi rõ cặp can/chi/hành nào tạo nên nhận xét đó, tra từ bảng cố định.', reflect: PROMPTS[ctx].harmony[0] },
+        }
+      : { screen: 'compat-setup', title: 'Tương hợp (đang chọn người)', suggestions: ['Tương hợp ở đây dựa trên những gì?', 'Chỉ biết năm sinh thì so được gì?'] },
+    [shown, ctx, pa?.id, pb?.id, yearA, yearB],
+  )
+
   return (
     <>
-      <PageHead title="Tương hợp" eyebrow="Lá số" back={{ to: '/la-so', label: 'Lá số' }}>
+      <Stage scene="pair" title="Tương hợp" eyebrow="Hiểu mình" back={{ to: '/la-so', label: 'Lá số' }}>
         <p>So hai người qua từng phương pháp riêng. Không có "điểm phần trăm" — chỉ có lý do cụ thể và gợi ý trò chuyện.</p>
-      </PageHead>
+      </Stage>
       {!shown || !results ? (
         <div className="stack">
           <div className="grid-2">
@@ -121,10 +139,10 @@ export default function CompatPage() {
       ) : (
         <div className="stack">
           <div className="panel stack-sm">
-            <div className="compat-head">
-              <span><b>A</b> · {nameA} · {ganzhiName(yearStem(yearA!), yearBranch(yearA!))}</span>
-              <IcSwap aria-hidden="true" width={22} />
-              <span><b>B</b> · {nameB} · {ganzhiName(yearStem(yearB!), yearBranch(yearB!))}</span>
+            <div className="pair-comp" aria-label="Hai người được so sánh">
+              <div className="pair-person"><span>Người A</span><b>{nameA}</b><span>tuổi {ganzhiName(yearStem(yearA!), yearBranch(yearA!))}{pa?.timeMode === 'unknown' ? ' · không rõ giờ' : ''}</span></div>
+              <span className="pair-knot" aria-hidden="true">&amp;</span>
+              <div className="pair-person"><span>Người B</span><b>{nameB}</b><span>tuổi {ganzhiName(yearStem(yearB!), yearBranch(yearB!))}{pb?.timeMode === 'unknown' ? ' · không rõ giờ' : ''}</span></div>
             </div>
             <span className="badge badge-dong" style={{ alignSelf: 'flex-start' }}>Bối cảnh: {CONTEXTS.find((c) => c.id === ctx)!.label}</span>
             {onlyYear ? (
@@ -132,7 +150,10 @@ export default function CompatPage() {
             ) : (
               <Notice tone="ngoc">Dữ liệu: {incompleteTime ? 'có người chưa rõ giờ sinh — Bát Tự chỉ dùng 3 trụ.' : 'đủ ngày giờ của cả hai.'} Đối chiếu Tử Vi chưa được hỗ trợ.</Notice>
             )}
-            <button className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setShown(false)}>Đổi người / bối cảnh</button>
+            <div className="btn-row">
+              <AskKimKim label="So sánh hai hồ sơ" question="So sánh hai người này trong bối cảnh đã chọn: điểm dễ hoà, điểm nên trò chuyện, và vì sao — dựa trên các quan sát đã tính." />
+              <button className="btn btn-ghost btn-sm" onClick={() => setShown(false)}>Đổi người / bối cảnh</button>
+            </div>
           </div>
           <MethodSection m={results.year} ctx={ctx} />
           <MethodSection m={results.bz} ctx={ctx} />

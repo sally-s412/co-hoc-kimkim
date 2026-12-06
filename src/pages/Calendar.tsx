@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Disclosure, MethodBox, Notice, PageHead, Segmented } from '../design-system/ui'
+import { Disclosure, MethodBox, Notice, PageHead, Segmented, Stage } from '../design-system/ui'
+import { useAssistantScreen } from '../ai/assistant'
 import { IcBack, IcNext } from '../design-system/icons'
 import { ALMANAC_METHOD, TRUC_NOTE, WEEKDAYS, dayInfo, type DayInfo } from '../engines/almanac'
 import { LUNAR_METHOD, daysInSolarMonth, leapMonthOfYear, lunarMonthLength, lunarToSolar, solarToLunar, todayInZone } from '../engines/lunar'
@@ -82,11 +83,17 @@ export function CalendarPage() {
   const firstLunar = cells.find((c) => c)!.lunar
   const lastLunar = [...cells].reverse().find((c) => c)!.lunar
 
+  const selIso = `${sel.y}-${String(sel.m).padStart(2, '0')}-${String(sel.d).padStart(2, '0')}`
+  useAssistantScreen(
+    { screen: 'calendar', title: `Lịch âm · ${sel.d}/${sel.m}/${sel.y}`, prefetch: [{ name: 'get_calendar_day', input: { date: selIso } }], suggestions: ['Ngày đang chọn có gì đáng chú ý theo lịch âm?', 'Trực của ngày này nghĩa là gì?', 'Giờ hoàng đạo của ngày này dùng thế nào?'] },
+    [selIso],
+  )
+
   return (
     <>
-      <PageHead title="Lịch âm" eyebrow="Lịch">
+      <Stage scene="gate" title="Lịch âm" eyebrow="Lịch" compact>
         <LichTabs />
-      </PageHead>
+      </Stage>
       <div className="cal-toolbar">
         <Segmented label="Kiểu xem" value={view} onChange={setView} options={[{ id: 'month', label: 'Tháng' }, { id: 'day', label: 'Ngày' }]} />
         <button className="btn btn-secondary btn-sm" onClick={goToday}>Hôm nay</button>

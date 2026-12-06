@@ -1,0 +1,96 @@
+{
+  "version": "2026-12-06",
+  "limits": {
+    "maxRequestBytes": 48000,
+    "maxMessages": 24,
+    "maxUserTextChars": 1200,
+    "maxAssistantTextChars": 6000,
+    "maxToolResultChars": 9000,
+    "maxContextChars": 6000,
+    "maxToolRoundsPerQuestion": 3,
+    "maxToolCallsPerRound": 4,
+    "maxOutputTokens": 1100
+  },
+  "tools": [
+    {
+      "name": "calculate_tuvi",
+      "description": "Lập lá số Tử Vi (engine iztro, ngày âm lịch Việt Nam) cho MỘT hồ sơ người dùng đã chọn chia sẻ. Trả về 12 cung với chính tinh, phụ tinh, Tứ Hoá, đại hạn; kèm quy ước, dữ liệu thiếu và độ bất định. Chỉ dùng profile_id có trong danh sách hồ sơ được chia sẻ.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "profile_id": { "type": "string", "pattern": "^[a-z0-9-]{1,40}$" } },
+        "required": ["profile_id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_bazi",
+      "description": "Lập Bát Tự / Tứ Trụ (tiết khí thiên văn) cho MỘT hồ sơ đã chia sẻ. Trả về các trụ, nhật chủ, trạng thái theo mùa, đếm ngũ hành thô, đại vận (có thể là khoảng tuổi nếu giờ chưa chắc chắn) và cảnh báo.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "profile_id": { "type": "string", "pattern": "^[a-z0-9-]{1,40}$" } },
+        "required": ["profile_id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "compare_profiles",
+      "description": "So sánh hai hồ sơ đã chia sẻ theo phương pháp tuổi Can Chi (year), Bát Tự (bazi) hoặc cả hai (both). Trả về danh sách quan sát hoà hợp/khác biệt có lý do, KHÔNG có điểm số.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "profile_a_id": { "type": "string", "pattern": "^[a-z0-9-]{1,40}$" },
+          "profile_b_id": { "type": "string", "pattern": "^[a-z0-9-]{1,40}$" },
+          "method": { "type": "string", "enum": ["year", "bazi", "both"] },
+          "context": { "type": "string", "enum": ["tinh-cam", "ban-be", "cong-viec"] }
+        },
+        "required": ["profile_a_id", "profile_b_id", "method", "context"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_calendar_day",
+      "description": "Thông tin lịch của một ngày dương lịch (YYYY-MM-DD): ngày âm Việt Nam, can chi, Hoàng/Hắc đạo, trực, tiết khí, giờ hoàng đạo, ngày lễ, Tam nương/Nguyệt kỵ. Năm 1900–2100.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "date": { "type": "string", "pattern": "^(19|20|21)\\d{2}-\\d{2}-\\d{2}$" } },
+        "required": ["date"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "find_dates",
+      "description": "Tìm ngày cho một việc (khai-truong, xuat-hanh, cuoi-hoi, nhap-trach) trong khoảng tối đa 90 ngày. Mỗi ngày kèm các tiêu chí thuận/cần tránh và lý do; có thể xét xung/hợp tuổi nếu có profile_id đã chia sẻ. Không có tỷ lệ may mắn.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "purpose": { "type": "string", "enum": ["khai-truong", "xuat-hanh", "cuoi-hoi", "nhap-trach"] },
+          "start_date": { "type": "string", "pattern": "^(19|20|21)\\d{2}-\\d{2}-\\d{2}$" },
+          "end_date": { "type": "string", "pattern": "^(19|20|21)\\d{2}-\\d{2}-\\d{2}$" },
+          "profile_id": { "type": "string", "pattern": "^[a-z0-9-]{1,40}$" }
+        },
+        "required": ["purpose", "start_date", "end_date"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "explain_hexagram",
+      "description": "Lấy dữ liệu của một quẻ Kinh Dịch ĐÃ GIEO (cast_id = 'current' cho quẻ đang mở, hoặc id mục trong Sổ tay). Không gieo quẻ mới. Trả về quẻ chủ, hào động, quẻ biến và nội dung KimKim biên soạn (có ghi nguồn).",
+      "input_schema": {
+        "type": "object",
+        "properties": { "cast_id": { "type": "string", "pattern": "^(current|[a-f0-9]{16})$" } },
+        "required": ["cast_id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lookup_glossary",
+      "description": "Tra nghĩa dễ hiểu của một thuật ngữ (Tử Vi, Bát Tự, Kinh Dịch, lịch) trong bảng thuật ngữ KimKim biên soạn.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "term": { "type": "string", "minLength": 1, "maxLength": 40 } },
+        "required": ["term"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

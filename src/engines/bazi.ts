@@ -17,7 +17,7 @@ import { zoneOffsetMinutes } from './tz'
 
 export const BAZI_METHOD = {
   id: 'kimkim-bazi',
-  version: '1.0',
+  version: '1.1',
   label: 'Tứ Trụ theo tiết khí thiên văn (Tử Bình)',
   source: 'Thiên văn: Jean Meeus, Astronomical Algorithms ch.25. Quy tắc trụ: Tử Bình (năm theo Lập Xuân, tháng theo 12 tiết, ngũ hổ độn, ngũ thử độn).',
 }
@@ -62,8 +62,13 @@ export interface LuckPillar {
   stem: number
   branch: number
   label: string
+  /** tuổi bắt đầu (cận dưới nếu giờ chưa chắc chắn) */
   startAge: number
+  /** cận trên — bằng startAge khi giờ sinh chính xác */
+  startAgeMax: number
 }
+
+export interface AgeYM { years: number; months: number }
 
 export interface BaziResult {
   year: Pillar
@@ -74,7 +79,20 @@ export interface BaziResult {
   elementCounts: Record<Element, number>
   countedChars: number
   seasonState: { season: Element; state: 'Vượng' | 'Tướng' | 'Hưu' | 'Tù' | 'Tử'; explain: string }
-  luck: { direction: 'thuận' | 'nghịch'; startAgeYears: number; startAgeMonths: number; pillars: LuckPillar[] } | null
+  /**
+   * Đại vận. Khi giờ sinh chính xác: startMin === startMax.
+   * Khi chưa rõ giờ hoặc giờ ước lượng: là KHOẢNG tuổi khởi vận (không giả định 12:00).
+   * null nếu thiếu giới tính, hoặc nếu chưa rõ giờ mà ngày sinh trùng ngày giao tiết (trụ tháng chưa xác định).
+   */
+  luck: {
+    direction: 'thuận' | 'nghịch'
+    precise: boolean
+    startMin: AgeYM
+    startMax: AgeYM
+    pillars: LuckPillar[]
+  } | null
+  /** lý do không có đại vận (nếu luck === null) */
+  luckUnavailable?: string
   warnings: string[]
   meta: {
     offsetMinutes: number
@@ -173,7 +191,7 @@ export function computeBazi(input: BaziInput): BaziResult {
     if ((j.prev >= dayStart && j.prev < dayEnd) || (j.next >= dayStart && j.next < dayEnd)) {
       warnings.push('Ngày sinh trùng ngày giao tiết. Khi chưa rõ giờ, trụ tháng (và có thể trụ năm nếu là Lập Xuân) chưa thể xác định chắc chắn.')
     }
-    warnings.push('Chưa rõ giờ sinh: chỉ có 3 trụ (năm, tháng, ngày). Trụ giờ và các phân tích phụ thuộc giờ được để trống, không tự giả định 12:00.')
+    warnings.push('Chưa rõ giờ sinh: chỉ có 3 trụ (năm, tháng, ngày). Trụ giờ để trống; những gì phụ thuộc giờ (tuổi khởi vận) được hiển thị dạng khoảng, không tự giả định 12:00.')
   } else {
     const near = Math.min(Math.abs(jdUT - j.prev), Math.abs(j.next - jdUT))
     if (near < window) {
@@ -218,21 +236,50 @@ export function computeBazi(input: BaziInput): BaziResult {
   }
 
   // Đại vận
+  // Khoảng thời điểm sinh có thể: chính xác → 1 điểm; ước lượng → ±nửa khung giờ; không rõ giờ → trọn ngày dân dụng.
+  let birthLo = jdUT
+  let birthHi = jdUT
+  if (!timeKnown) {
+    birthLo = localToJdUT(input.year, input.month, input.day, 0, 0, offsetMinutes)
+    birthHi = birthLo + 1 - 1 / 1440
+  } else if (input.approximate) {
+    const half = (input.approxWindowMinutes ?? 120) / 2 / 1440
+    birthLo = jdUT - half
+    birthHi = jdUT + half
+  }
+  const jieInsideRange = (j.prev >= birthLo && j.prev <= birthHi) || (j.next >= birthLo && j.next <= birthHi)
   let luck: BaziResult['luck'] = null
-  if (input.sex) {
+  let luckUnavailable: string | undefined
+  if (!input.sex) {
+    luckUnavailable = 'Cần giới tính theo quy ước truyền thống để xác định chiều đại vận.'
+  } else if (jieInsideRange) {
+    luckUnavailable = timeKnown
+      ? 'Khung giờ ước lượng chứa thời điểm giao tiết nên trụ tháng — gốc của đại vận — chưa xác định. KimKim không hiển thị đại vận.'
+      : 'Ngày sinh trùng ngày giao tiết và chưa rõ giờ, nên trụ tháng — gốc của đại vận — chưa xác định. KimKim không hiển thị đại vận.'
+  } else {
     const forward = (isYang(yS) && input.sex === 'male') || (!isYang(yS) && input.sex === 'female')
-    const days = forward ? j.next - jdUT : jdUT - j.prev
-    const totalMonths = Math.round((days / 3) * 12)
-    const startAgeYears = Math.floor(totalMonths / 12)
-    const startAgeMonths = totalMonths % 12
+    // Quy tắc: 3 ngày = 1 năm (1 ngày = 4 tháng), làm tròn tới tháng.
+    const ageAt = (birth: number): AgeYM => {
+      const days = forward ? j.next - birth : birth - j.prev
+      const total = Math.round((days / 3) * 12)
+      return { years: Math.floor(total / 12), months: total % 12 }
+    }
+    const a1 = ageAt(birthLo)
+    const a2 = ageAt(birthHi)
+    const toM = (a: AgeYM) => a.years * 12 + a.months
+    const [startMin, startMax] = toM(a1) <= toM(a2) ? [a1, a2] : [a2, a1]
+    const precise = toM(startMin) === toM(startMax)
     const pillarsL: LuckPillar[] = []
     for (let i = 1; i <= 8; i++) {
-      const s = mod(mStem + (forward ? i : -i), 10)
+      const st = mod(mStem + (forward ? i : -i), 10)
       const b = mod(mBranch + (forward ? i : -i), 12)
-      pillarsL.push({ stem: s, branch: b, label: `${STEMS[s]} ${BRANCHES[b]}`, startAge: startAgeYears + (i - 1) * 10 })
+      pillarsL.push({ stem: st, branch: b, label: `${STEMS[st]} ${BRANCHES[b]}`, startAge: startMin.years + (i - 1) * 10, startAgeMax: startMax.years + (i - 1) * 10 })
     }
-    luck = { direction: forward ? 'thuận' : 'nghịch', startAgeYears, startAgeMonths, pillars: pillarsL }
-    if (!timeKnown) warnings.push('Tuổi khởi vận được ước tính từ 12:00 do chưa rõ giờ — có thể lệch vài tháng.')
+    luck = { direction: forward ? 'thuận' : 'nghịch', precise, startMin, startMax, pillars: pillarsL }
+    if (!timeKnown) warnings.push('Tuổi khởi vận hiển thị dạng khoảng (sinh từ 00:00 đến 23:59 của ngày đã nhập), không giả định 12:00.')
+  }
+  if (!timeKnown && dayBoundary === '23') {
+    warnings.push('Nếu thực tế sinh sau 23:00, theo quy ước đổi ngày lúc 23:00 thì trụ ngày (và nhật chủ) sẽ là ngày kế tiếp.')
   }
 
   const toLocal = (jd: number) => jdUTToLocal(jd, offsetMinutes)
@@ -246,6 +293,7 @@ export function computeBazi(input: BaziInput): BaziResult {
     countedChars: pillars.length * 2,
     seasonState: { season, state, explain: stateExplain[state] },
     luck,
+    luckUnavailable,
     warnings,
     meta: {
       offsetMinutes,

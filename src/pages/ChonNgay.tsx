@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
-import { Disclosure, MethodBox, Notice, PageHead, Segmented, downloadBlob, useToast } from '../design-system/ui'
+import { Disclosure, MethodBox, Notice, Stage, Segmented, downloadBlob, useToast } from '../design-system/ui'
+import { useAssistantScreen } from '../ai/assistant'
+import { AskKimKim } from '../ai/AssistantPanel'
 import { IcDownload, IcSave } from '../design-system/icons'
 import { LichTabs } from './Hubs'
 import { ProfilePicker } from './Profiles'
@@ -50,9 +52,22 @@ export default function ChonNgayPage() {
     toast(ok ? 'Đã tải tệp lịch .ics — mở bằng ứng dụng lịch để thêm sự kiện.' : 'Chưa tải được tệp .ics.')
   }
 
+  const endIso = (() => { const e = new Date(Date.UTC(sy, sm - 1, sd + Number(span) - 1)); return `${e.getUTCFullYear()}-${pad(e.getUTCMonth() + 1)}-${pad(e.getUTCDate())}` })()
+  useAssistantScreen(
+    {
+      screen: 'chon-ngay',
+      title: `Chọn ngày · ${p.label}`,
+      profileIds: personal === 'profile' && pid ? [pid] : [],
+      facts: { purpose, start_date: start, end_date: endIso, personal: personal === 'year' && birthYear ? `năm sinh âm ${birthYear}` : personal },
+      suggestions: [`Tìm ngày ${p.label.toLowerCase()} trong khoảng này và giải thích vì sao`, 'Ngày Hoàng đạo nhưng xung tuổi thì nên hiểu thế nào?', 'Trực và Hoàng đạo khác nhau thế nào?'],
+    },
+    [purpose, start, span, personal, pid, birthYear],
+  )
+
   return (
     <>
-      <PageHead title="Chọn ngày" eyebrow="Lịch"><LichTabs /></PageHead>
+      <Stage scene="gate" title="Chọn ngày" eyebrow="Lịch" compact><LichTabs /></Stage>
+      <div className="ai-entry"><AskKimKim variant="ghost" label="Tìm ngày cho một việc" question={`Tìm ngày ${p.label.toLowerCase()} từ ${start} đến ${endIso}, giải thích tiêu chí thuận và điều cần cân nhắc của vài ngày tốt nhất.`} /></div>
       <div className="panel stack">
         <div className="field">
           <span className="field-label">1. Việc bạn định làm</span>

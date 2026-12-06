@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import { PageHead } from '../design-system/ui'
+import { Stage } from '../design-system/ui'
 import { IcChart, IcCoin, IcHexagram, IcNext, IcPair, IcPerson, IcPillars, IcStar } from '../design-system/icons'
 import { useProfiles, SAMPLE_PROFILES } from '../profiles/profiles'
 
@@ -19,9 +19,9 @@ function Entry({ to, icon, title, desc }: { to: string; icon: React.ReactNode; t
 export function ExploreHub() {
   return (
     <>
-      <PageHead title="Khám phá" eyebrow="Ngẫm việc">
+      <Stage scene="pond" title="Khám phá" eyebrow="Ngẫm việc">
         <p>Hai cách để dừng lại, đặt một câu hỏi và nhìn nó từ góc khác. Kết quả chỉ để suy ngẫm — quyết định vẫn là của bạn.</p>
-      </PageHead>
+      </Stage>
       <div className="stack">
         <Entry to="/kham-pha/kinh-dich" icon={<IcHexagram />} title="Gieo quẻ Kinh Dịch" desc="Ba đồng xu, sáu lần gieo, từ hào dưới lên. Có quẻ chủ, hào động và quẻ biến." />
         <Entry to="/kham-pha/xin-xam" icon={<IcCoin />} title="Xin xăm KimKim" desc="Chọn chủ đề, lắc ống xăm, đọc một quẻ thơ lục bát do KimKim sáng tác." />
@@ -35,9 +35,9 @@ export function LasoHub() {
   const [profiles] = useProfiles()
   return (
     <>
-      <PageHead title="Lá số" eyebrow="Hiểu mình">
+      <Stage scene="veranda" title="Lá số" eyebrow="Hiểu mình">
         <p>Lập lá số từ ngày giờ sinh. Nhập một lần trong Hồ sơ, dùng lại cho Tử Vi, Bát Tự và Tương hợp.</p>
-      </PageHead>
+      </Stage>
       <div className="stack">
         <Entry to="/la-so/tu-vi" icon={<IcStar />} title="Tử Vi" desc="Lá số 12 cung, cung Mệnh – Thân, chính tinh và đọc theo chủ đề." />
         <Entry to="/la-so/bat-tu" icon={<IcPillars />} title="Bát Tự · Tứ Trụ" desc="Bốn trụ năm–tháng–ngày–giờ, nhật chủ, ngũ hành và đại vận." />
