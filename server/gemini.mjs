@@ -87,13 +87,20 @@ export function parseGeminiResponse(data, makeId = () => SYNTHETIC + Math.random
 }
 
 /** Mã lỗi HTTP + thân lỗi của Gemini → mã lỗi KimKim. */
+/** Mô tả lỗi ngắn để chẩn đoán (chỉ mã trạng thái + đầu thông điệp lỗi của Google; không chứa nội dung người dùng hay khoá). */
+export function errorDetail(status, body) {
+  const st = String(body?.error?.status || '')
+  const msg = String(body?.error?.message || '').replace(/AIza[0-9A-Za-z_-]+/g, '[key]').replace(/\s+/g, ' ').slice(0, 160)
+  return `${status}${st ? ' ' + st : ''}${msg ? ': ' + msg : ''}`
+}
+
 export function mapGeminiError(status, body) {
   const st = body?.error?.status || ''
   const msg = String(body?.error?.message || '')
   if (status === 429 || st === 'RESOURCE_EXHAUSTED') return { http: 429, code: 'quota_exhausted', message: 'KimKim AI đã dùng hết hạn mức miễn phí của Gemini lúc này. Phần giải thích soạn sẵn vẫn dùng được; bạn thử lại sau nhé.' }
   if (status === 401 || status === 403 || /API key|API_KEY/i.test(msg) || st === 'PERMISSION_DENIED' || st === 'UNAUTHENTICATED') return { http: 503, code: 'provider_auth', message: 'Máy chủ chưa xác thực được với Gemini (kiểm tra GEMINI_API_KEY).' }
   if (status === 404 || st === 'NOT_FOUND') return { http: 503, code: 'model_unavailable', message: 'Mô hình Gemini đã cấu hình không còn khả dụng (kiểm tra KIMKIM_MODEL).' }
-  if (status === 400 && /location|region|country/i.test(msg)) return { http: 503, code: 'provider_region', message: 'Gemini API không phục vụ khu vực của máy chủ này.' }
+  if (status === 400 && (st === 'FAILED_PRECONDITION' || /user location|not supported in your (country|region)|region is not supported/i.test(msg))) return { http: 503, code: 'provider_region', message: 'Gemini API không phục vụ khu vực của máy chủ này.' }
   if (status === 500 || status === 503 || st === 'UNAVAILABLE' || st === 'INTERNAL') return { http: 503, code: 'provider_busy', message: 'Gemini đang quá tải, vui lòng thử lại sau.' }
   return { http: 502, code: 'provider_error', message: 'Nhà cung cấp AI trả lỗi.' }
 }
