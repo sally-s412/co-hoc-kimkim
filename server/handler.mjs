@@ -1,6 +1,7 @@
 // Xử lý /api/kimkim/* — tách riêng để kiểm thử được (fetch và đồng hồ có thể thay thế).
 import { readFileSync } from 'node:fs'
 import { validate } from '../shared/schema.js'
+import { GEMINI_BASE, GEMINI_DEFAULT_MODEL, buildGeminiRequest, geminiTools, mapGeminiError, parseGeminiResponse } from './gemini.mjs'
 
 const SPEC = JSON.parse(readFileSync(new URL('../shared/kimkim-ai.json', import.meta.url), 'utf8'))
 const L = SPEC.limits
@@ -72,8 +73,9 @@ export function validateChatRequest(body) {
         if (!ID_RE.test(String(b.id)) || typeof b.name !== 'string' || !/^[a-z_]{1,40}$/.test(b.name) || !b.input || typeof b.input !== 'object' || JSON.stringify(b.input).length > 600) {
           return { ok: false, message: 'Lệnh gọi công cụ không hợp lệ.' }
         }
+        if (b.sig !== undefined && (typeof b.sig !== 'string' || b.sig.length > 16000 || !/^[A-Za-z0-9+/=_-]+$/.test(b.sig))) return { ok: false, message: 'Chữ ký lệnh gọi công cụ không hợp lệ.' }
         pendingToolIds.add(b.id)
-        out.push({ type: 'tool_use', id: b.id, name: b.name, input: b.input })
+        out.push({ type: 'tool_use', id: b.id, name: b.name, input: b.input, ...(b.sig ? { sig: b.sig } : {}) })
       } else if (b?.type === 'tool_result' && m.role === 'user') {
         if (!pendingToolIds.has(b.tool_use_id)) return { ok: false, message: 'Kết quả công cụ không khớp lệnh gọi.' }
         pendingToolIds.delete(b.tool_use_id)
@@ -160,20 +162,65 @@ async function readBody(req, max) {
 }
 
 export function createHandler({ env, fetchImpl = globalThis.fetch, now = () => Date.now() }) {
-  const apiKey = env.ANTHROPIC_API_KEY || ''
-  const model = env.KIMKIM_MODEL || 'claude-haiku-5-5'
-  const baseUrl = (env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com').replace(/\/$/, '')
+  const apiKey = env.GEMINI_API_KEY || ''
+  const model = env.KIMKIM_MODEL || GEMINI_DEFAULT_MODEL
+  const baseUrl = (env.GEMINI_BASE_URL || GEMINI_BASE).replace(/\/$/, '')
   const allowed = (env.KIMKIM_ALLOWED_ORIGINS || 'https://kimkim-co-hoc.onrender.com,http://localhost:5173,http://localhost:4173')
     .split(',').map((s) => s.trim()).filter(Boolean)
   const timeoutMs = Number(env.KIMKIM_TIMEOUT_MS || 45000)
+  const maxOut = Math.min(Number(env.KIMKIM_MAX_OUTPUT_TOKENS || L.maxOutputTokens), 2048)
+  // Mặc định khiêm tốn để nằm trong Free Tier (hạn mức thật xem trong Google AI Studio, áp theo dự án).
+  // Một câu hỏi có thể dùng tới 1 + số vòng công cụ (≤ 4) lượt gọi.
   const limiter = createLimiter({
-    perWindow: Number(env.KIMKIM_RATE_PER_10MIN || 30),
+    perWindow: Number(env.KIMKIM_RATE_PER_10MIN || 20),
     windowMs: 10 * 60 * 1000,
-    perDay: Number(env.KIMKIM_RATE_PER_DAY || 150),
-    globalPerDay: Number(env.KIMKIM_DAILY_CAP || 1500),
+    perDay: Number(env.KIMKIM_RATE_PER_DAY || 60),
+    globalPerDay: Number(env.KIMKIM_DAILY_CAP || 400),
     now,
   })
-  const log = (status, kind, ms) => { if (env.KIMKIM_QUIET !== '1') console.log(`[kimkim-ai] ${status} ${kind} ${ms}ms`) }
+  const log = (status, kind, ms, usage) => {
+    if (env.KIMKIM_QUIET === '1') return
+    const tok = usage ? ` in=${usage.promptTokenCount ?? '?'} out=${usage.candidatesTokenCount ?? '?'}` : ''
+    console.log(`[kimkim-ai] ${status} ${kind} ${ms}ms${tok}`)
+  }
+  let probe = null // { at, result } — kiểm tra kết nối/khả năng gọi hàm, tối đa 1 lần mỗi 10 phút
+
+  const callGemini = (payload, signal) =>
+    fetchImpl(`${baseUrl}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST',
+      signal,
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify(payload),
+    })
+
+  async function runProbe() {
+    if (probe && now() - probe.at < 10 * 60 * 1000) return probe.result
+    let result
+    try {
+      const ac = new AbortController()
+      const t = setTimeout(() => ac.abort(), 20000)
+      const payload = {
+        systemInstruction: { parts: [{ text: 'Gọi công cụ lookup_glossary với term "Can Chi".' }] },
+        contents: [{ role: 'user', parts: [{ text: 'Can Chi là gì?' }] }],
+        tools: geminiTools(SPEC.tools.filter((x) => x.name === 'lookup_glossary')),
+        toolConfig: { functionCallingConfig: { mode: 'ANY', allowedFunctionNames: ['lookup_glossary'] } },
+        generationConfig: { maxOutputTokens: 64, candidateCount: 1 },
+      }
+      const r = await callGemini(payload, ac.signal)
+      clearTimeout(t)
+      const data = await r.json().catch(() => ({}))
+      if (!r.ok) result = { ok: false, code: mapGeminiError(r.status, data).code }
+      else {
+        const p = parseGeminiResponse(data)
+        const fc = p.blocks.find((b) => b.type === 'tool_use')
+        result = { ok: Boolean(fc), function_calling: Boolean(fc && fc.name === 'lookup_glossary'), thought_signature: Boolean(fc?.sig) }
+      }
+    } catch {
+      result = { ok: false, code: 'network' }
+    }
+    probe = { at: now(), result }
+    return result
+  }
 
   return async function handle(req, res) {
     const started = now()
@@ -184,7 +231,9 @@ export function createHandler({ env, fetchImpl = globalThis.fetch, now = () => D
     const url = new URL(req.url, 'http://x')
     if (req.method === 'OPTIONS') { res.writeHead(origin && allowed.includes(origin) ? 204 : 403, cors).end(); return }
     if (url.pathname === '/api/kimkim/health' && req.method === 'GET') {
-      return json(res, 200, { ok: true, configured: Boolean(apiKey), model: apiKey ? model : null, spec: SPEC.version }, cors)
+      const out = { ok: true, provider: 'gemini', configured: Boolean(apiKey), model: apiKey ? model : null, spec: SPEC.version }
+      if (apiKey && url.searchParams.get('probe') === '1') out.probe = await runProbe()
+      return json(res, 200, out, cors)
     }
     if (url.pathname !== '/api/kimkim/chat') return err(res, 404, 'not_found', 'Không tìm thấy.', cors)
     if (req.method !== 'POST') return err(res, 405, 'method', 'Chỉ hỗ trợ POST.', cors)
@@ -196,7 +245,8 @@ export function createHandler({ env, fetchImpl = globalThis.fetch, now = () => D
     const rl = limiter(ip)
     if (!rl.ok) {
       log(429, rl.scope, now() - started)
-      return err(res, 429, 'rate_limited', rl.scope === 'global' ? 'KimKim AI đã đạt giới hạn sử dụng trong ngày.' : 'Bạn hỏi hơi nhanh — vui lòng thử lại sau ít phút.', { ...cors, 'retry-after': String(rl.retryAfter) })
+      const msg = rl.scope === 'window' ? 'Bạn hỏi hơi nhanh — vui lòng thử lại sau ít phút.' : rl.scope === 'daily' ? 'Bạn đã dùng hết lượt hỏi KimKim AI hôm nay. Phần giải thích soạn sẵn vẫn dùng được.' : 'KimKim AI đã dùng hết hạn mức chung trong ngày. Phần giải thích soạn sẵn vẫn dùng được.'
+      return err(res, 429, rl.scope === 'window' ? 'rate_limited' : 'quota_exhausted', msg, { ...cors, 'retry-after': String(rl.retryAfter) })
     }
 
     let body
@@ -213,41 +263,30 @@ export function createHandler({ env, fetchImpl = globalThis.fetch, now = () => D
     res.on('close', () => { if (!res.writableEnded) ac.abort(new Error('client_closed')) })
     const forceAnswer = v.value.rounds >= L.maxToolRoundsPerQuestion
     try {
-      const upstream = await fetchImpl(`${baseUrl}/v1/messages`, {
-        method: 'POST',
-        signal: ac.signal,
-        headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({
-          model,
-          max_tokens: L.maxOutputTokens,
-          temperature: 0.4,
-          system: buildSystem(v.value),
-          messages: v.value.messages,
-          tools: SPEC.tools,
-          tool_choice: forceAnswer ? { type: 'none' } : { type: 'auto' },
-        }),
-      })
+      const upstream = await callGemini(buildGeminiRequest({ system: buildSystem(v.value), messages: v.value.messages, specTools: SPEC.tools, forceAnswer, maxOutputTokens: maxOut }), ac.signal)
       if (!upstream.ok) {
-        const status = upstream.status
-        log(status, 'upstream', now() - started)
-        if (status === 429 || status === 529) return err(res, 503, 'provider_busy', 'Nhà cung cấp AI đang quá tải, vui lòng thử lại sau.', cors)
-        if (status === 401 || status === 403) return err(res, 503, 'provider_auth', 'Máy chủ chưa xác thực được với nhà cung cấp AI.', cors)
-        return err(res, 502, 'provider_error', 'Nhà cung cấp AI trả lỗi.', cors)
+        const e = mapGeminiError(upstream.status, await upstream.json().catch(() => ({})))
+        log(upstream.status, e.code, now() - started)
+        const ra = upstream.headers.get?.('retry-after')
+        return err(res, e.http, e.code, e.message, { ...cors, ...(ra ? { 'retry-after': ra } : {}) })
       }
-      const data = await upstream.json()
-      const blocks = Array.isArray(data.content) ? data.content.filter((b) => b.type === 'text' || b.type === 'tool_use') : []
+      const parsed = parseGeminiResponse(await upstream.json())
+      if (parsed.stop === 'blocked') { log(200, 'blocked', now() - started, parsed.usage); return err(res, 422, 'blocked', 'Gemini từ chối trả lời câu hỏi này theo bộ lọc an toàn. Bạn thử diễn đạt khác nhé.', cors) }
+      if (parsed.stop === 'malformed') { log(200, 'malformed_call', now() - started, parsed.usage); return err(res, 502, 'provider_error', 'Gemini tạo lệnh gọi công cụ không hợp lệ. Bạn thử hỏi lại nhé.', cors) }
+      const blocks = parsed.blocks
       const calls = checkToolCalls(blocks)
       const text = blocks.filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim()
       if (calls.length && !forceAnswer) {
-        log(200, 'tool_calls', now() - started)
+        log(200, 'tool_calls', now() - started, parsed.usage)
         return json(res, 200, {
           type: 'tool_calls',
-          assistant: blocks.map((b) => (b.type === 'text' ? { type: 'text', text: b.text.slice(0, L.maxAssistantTextChars) } : { type: 'tool_use', id: b.id, name: b.name, input: b.input })),
-          calls,
+          assistant: blocks.map((b) => (b.type === 'text' ? { type: 'text', text: b.text.slice(0, L.maxAssistantTextChars) } : { type: 'tool_use', id: b.id, name: b.name, input: b.input, ...(b.sig ? { sig: b.sig } : {}) })),
+          calls: calls.map(({ id, name, input, valid, errors }) => ({ id, name, input, valid, errors })),
         }, cors)
       }
-      log(200, 'answer', now() - started)
-      return json(res, 200, { type: 'answer', text: text.slice(0, L.maxAssistantTextChars) || 'KimKim chưa có câu trả lời cho câu hỏi này.', truncated: data.stop_reason === 'max_tokens' }, cors)
+      if (!text) { log(200, 'empty', now() - started, parsed.usage); return err(res, 502, 'empty_answer', 'Gemini không trả về nội dung. Bạn thử hỏi lại nhé.', cors) }
+      log(200, 'answer', now() - started, parsed.usage)
+      return json(res, 200, { type: 'answer', text: text.slice(0, L.maxAssistantTextChars), truncated: parsed.stop === 'max_tokens' }, cors)
     } catch {
       const reason = ac.signal.reason?.message
       log(reason === 'timeout' ? 504 : 499, reason || 'network', now() - started)

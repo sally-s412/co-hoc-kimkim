@@ -12,7 +12,8 @@ import { ask, aiStatus, type AiError } from './client'
 import { runTool, type ToolEnv } from './tools'
 import type { ToolTrace } from './client'
 
-export const CONSENT_VERSION = 1
+/** Tăng khi nội dung đồng ý thay đổi (v2: chuyển sang Gemini API Free Tier). */
+export const CONSENT_VERSION = 2
 
 export interface ScreenContext {
   /** mã màn hình, vd. 'tuvi', 'bazi', 'iching-result' */
@@ -60,7 +61,8 @@ interface Ctx {
   revokeConsent: () => void
   shared: string[]
   toggleShare: (id: string) => void
-  status: 'checking' | 'ready' | 'unconfigured' | 'unreachable'
+  status: 'checking' | 'ready' | 'unconfigured' | 'unreachable' | 'quota' | 'unavailable'
+  statusNote?: string
   recheck: () => void
 }
 
@@ -99,6 +101,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   const [consent, setConsent] = useState(() => read<{ v: number; at: number } | null>('ai.consent', null))
   const [shared, setShared] = useState<string[]>([])
   const [status, setStatus] = useState<Ctx['status']>('checking')
+  const [statusNote, setStatusNote] = useState<string | undefined>()
+  const pause = useRef<{ until: number; status: Ctx['status']; note: string } | null>(null)
   const [isDesktop, setDesktop] = useState(() => typeof window !== 'undefined' && window.matchMedia(DESKTOP_Q).matches)
   const abort = useRef<AbortController | null>(null)
   const lastScreen = useRef<ScreenContext | null>(null)
@@ -111,13 +115,22 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     return () => mq.removeEventListener('change', on)
   }, [])
 
-  const recheck = useCallback(() => {
-    setStatus('checking')
-    aiStatus(true).then(setStatus)
+  // Khi hết hạn mức / máy chủ cấu hình sai: tạm dừng gọi AI, chuyển về giải thích soạn sẵn (không giả lập trả lời)
+  const applyHealth = useCallback((st: 'ready' | 'unconfigured' | 'unreachable') => {
+    const p = pause.current
+    if (p && Date.now() < p.until && st === 'ready') { setStatus(p.status); setStatusNote(p.note); return }
+    pause.current = null
+    setStatusNote(undefined)
+    setStatus(st)
   }, [])
+  const recheck = useCallback(() => {
+    pause.current = null
+    setStatus('checking')
+    aiStatus(true).then(applyHealth)
+  }, [applyHealth])
   useEffect(() => {
-    if (open || loc.pathname === '/kimkim') aiStatus().then(setStatus)
-  }, [open, loc.pathname])
+    if (open || loc.pathname === '/kimkim') aiStatus().then(applyHealth)
+  }, [open, loc.pathname, applyHealth])
 
   const setScreen = useCallback((s: ScreenContext | null) => {
     if (s) { lastScreen.current = s; setRecent(s) }
@@ -165,6 +178,13 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         onStep: (step) => setTurns((ts) => ts.map((t) => (t.id === turnId ? { ...t, step } : t))),
       }).then((r) => {
         if (ac.signal.aborted && !r.ok && r.error.code !== 'cancelled') return
+        if (!r.ok && ['quota_exhausted', 'not_configured', 'provider_auth', 'model_unavailable', 'provider_region'].includes(r.error.code)) {
+          const st: Ctx['status'] = r.error.code === 'quota_exhausted' ? 'quota' : 'unavailable'
+          const ms = r.error.retryAfter ? Math.min(r.error.retryAfter * 1000, 24 * 3600 * 1000) : 30 * 60 * 1000
+          pause.current = { until: Date.now() + ms, status: st, note: r.error.message }
+          setStatus(st)
+          setStatusNote(r.error.message)
+        }
         setTurns((ts) =>
           ts.map((t) =>
             t.id === turnId ? (r.ok ? { ...t, status: 'done', a: r.text, tools: r.tools, truncated: r.truncated, step: undefined } : { ...t, status: 'error', error: r.error, step: undefined }) : t,
@@ -179,14 +199,14 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   const send = useCallback(
     (raw: string) => {
       const q = raw.trim().slice(0, 1200)
-      if (!q || abort.current) return
+      if (!q || abort.current || status !== 'ready') return
       const history = turns.filter((t) => t.status === 'done' && t.a).map((t) => ({ q: t.q, a: t.a! }))
       const id = Math.random().toString(36).slice(2)
       setTurns((ts) => [...ts.slice(-11), { id, q, status: 'pending', screen: (screen ?? lastScreen.current)?.screen ?? 'chung' }])
       setDraft('')
       run(id, q, history)
     },
-    [turns, run, screen],
+    [turns, run, screen, status],
   )
   const retry = useCallback(
     (id: string) => {
@@ -238,9 +258,10 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       shared,
       toggleShare,
       status,
+      statusNote,
       recheck,
     }),
-    [screen, recent, setScreen, turns, open, isDesktop, openAssistant, send, retry, cancel, clear, draft, consent, shared, toggleShare, status, recheck],
+    [screen, recent, setScreen, turns, open, isDesktop, openAssistant, send, retry, cancel, clear, draft, consent, shared, toggleShare, status, statusNote, recheck],
   )
   return <AssistantCtx.Provider value={value}>{children}</AssistantCtx.Provider>
 }
