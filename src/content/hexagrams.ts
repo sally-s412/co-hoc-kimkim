@@ -81,7 +81,16 @@ const H: [string, string, string, string, string][] = [
 export const HEXAGRAMS: HexagramText[] = H.map(([full, short, keyword, summary, reflect], i) => ({ n: i + 1, full, short, keyword, summary, reflect }))
 
 export const LINE_POSITIONS = ['Hào Sơ (1)', 'Hào Nhị (2)', 'Hào Tam (3)', 'Hào Tứ (4)', 'Hào Ngũ (5)', 'Hào Thượng (6)']
-export const LINE_HINTS = [
+/**
+ * Ý NGHĨA VỊ TRÍ HÀO — chung cho mọi quẻ, chỉ phụ thuộc vị trí (1..6).
+ * Đây KHÔNG phải lời hào (Hào từ) riêng của từng quẻ. Chỉ thêm lời hào riêng khi có nguồn ghi rõ.
+ */
+export const LINE_SOURCE = {
+  label: 'Ý nghĩa vị trí hào',
+  kind: 'curated' as const,
+  note: 'Gợi ý chung theo vị trí hào trong quẻ, do KimKim biên soạn — không phải lời hào (Hào từ) riêng của quẻ này.',
+}
+export const LINE_POSITION_MEANINGS = [
   'Hào đầu: giai đoạn khởi sự, nền móng — chú ý bước đầu tiên.',
   'Hào hai: vị trí bên trong, gần gũi — mối quan hệ và sự hỗ trợ.',
   'Hào ba: ranh giới trong/ngoài — dễ chênh vênh, cần cẩn trọng.',

@@ -10,7 +10,7 @@ import { jdFromDate, jdToDate, newMoon } from './astro'
 
 export const LUNAR_METHOD = {
   id: 'vn-lunar-hnd',
-  version: '1.0',
+  version: '1.1',
   label: 'Âm lịch Việt Nam (thuật toán thiên văn, múi giờ UTC+7; UTC+8 trước 1968)',
   source: 'Hồ Ngọc Đức — "Âm lịch Việt Nam" (mô tả thuật toán), Jean Meeus — Astronomical Algorithms',
 }
@@ -77,9 +77,10 @@ export interface LunarDate {
 export function solarToLunar(dd: number, mm: number, yy: number): LunarDate {
   const tz = calendarTz(yy)
   const dayNumber = jdFromDate(dd, mm, yy)
-  const k = Math.floor((dayNumber - 2415021.076998695) / 29.530588853)
-  let monthStart = getNewMoonDay(k + 1, tz)
-  if (monthStart > dayNumber) monthStart = getNewMoonDay(k, tz)
+  let k = Math.floor((dayNumber - 2415021.076998695) / 29.530588853) + 1
+  let monthStart = getNewMoonDay(k, tz)
+  // Ước lượng k có thể lệch một kỳ trăng (vd. 19/4/1939, 22/3/1947, 7/5/2054, 9/4/2062 từng ra "ngày 0") → lùi tới khi sóc ≤ ngày.
+  while (monthStart > dayNumber) monthStart = getNewMoonDay(--k, tz)
   let a11 = getLunarMonth11(yy, tz)
   let b11 = a11
   let lunarYear: number
@@ -113,7 +114,25 @@ export function lunarToSolar(
   lunarYear: number,
   lunarLeap: boolean,
 ): { day: number; month: number; year: number; jd: number } | null {
-  const tz = calendarTz(lunarYear)
+  // solarToLunar là định nghĩa chuẩn (múi giờ chọn theo NĂM DƯƠNG của ngày). Quanh mốc 1967/1968,
+  // một ngày âm có thể nằm ở năm dương khác năm âm → thử cả hai múi giờ và chỉ nhận kết quả đổi ngược khớp.
+  const tzs = lunarYear === 1967 || lunarYear === 1968 ? [7, 8] : [calendarTz(lunarYear)]
+  for (const tz of tzs) {
+    const r = lunarToSolarTz(lunarDay, lunarMonth, lunarYear, lunarLeap, tz)
+    if (!r) continue
+    const back = solarToLunar(r.day, r.month, r.year)
+    if (back.day === lunarDay && back.month === lunarMonth && back.year === lunarYear && back.leap === lunarLeap) return r
+  }
+  return null
+}
+
+function lunarToSolarTz(
+  lunarDay: number,
+  lunarMonth: number,
+  lunarYear: number,
+  lunarLeap: boolean,
+  tz: number,
+): { day: number; month: number; year: number; jd: number } | null {
   let a11: number, b11: number
   if (lunarMonth < 11) {
     a11 = getLunarMonth11(lunarYear - 1, tz)

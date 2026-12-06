@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useAssistant } from '../ai/assistant'
+import { clearAll } from '../lib/storage'
 import { Link } from 'react-router-dom'
 import { Disclosure, MethodBox, PageHead, copyText, downloadBlob, useToast } from '../design-system/ui'
 import { IcCopy, IcDownload } from '../design-system/icons'
@@ -69,7 +71,7 @@ export function AboutPage() {
           <MethodBox method={ALMANAC_METHOD} />
         </div>
         <Disclosure title="Nội dung diễn giải">
-          <p className="small">Lời diễn giải sao Tử Vi, nhật chủ, 64 quẻ, bộ 24 quẻ xăm (thơ lục bát) và bài đọc văn hoá do KimKim biên soạn mới. Không sao chép lời bình của sách hay ứng dụng khác. Bản beta chưa dùng AI; mục "KimKim giải thích thêm" là nội dung soạn sẵn.</p>
+          <p className="small">Lời diễn giải sao Tử Vi, nhật chủ, 64 quẻ, bộ 24 quẻ xăm (thơ lục bát) và bài đọc văn hoá do KimKim biên soạn mới. Không sao chép lời bình của sách hay ứng dụng khác. Mục "KimKim giải thích thêm" là nội dung soạn sẵn. Câu trả lời của KimKim AI luôn được gắn nhãn "Diễn giải AI", tách riêng khỏi dữ liệu tính toán và nội dung biên soạn.</p>
         </Disclosure>
         <Disclosure title="Giấy phép phần mềm & tài nguyên">
           <ul className="small">
@@ -80,6 +82,8 @@ export function AboutPage() {
           </ul>
         </Disclosure>
       </section>
+
+      <PrivacySection />
 
       <section className="panel" style={{ marginTop: 16 }} aria-labelledby="fb">
         <h2 id="fb" style={{ fontSize: '1.2rem' }}>Góp ý</h2>
@@ -108,6 +112,36 @@ export function AboutPage() {
       </section>
       <p className="small muted" style={{ marginTop: 16 }}><Link to="/so-tay">Quản lý & xoá dữ liệu trong Sổ tay</Link> · <Link to="/thuat-ngu">Thuật ngữ</Link></p>
     </>
+  )
+}
+
+function PrivacySection() {
+  const ai = useAssistant()
+  const toast = useToast()
+  const [confirm, setConfirm] = useState(false)
+  return (
+    <section className="panel reading" style={{ marginTop: 16 }} aria-labelledby="privacy">
+      <h2 id="privacy" style={{ fontSize: '1.2rem' }}>Quyền riêng tư & dữ liệu</h2>
+      <ul className="small">
+        <li><b>Hồ sơ, Sổ tay, quẻ đã gieo</b> lưu trong bộ nhớ của trình duyệt trên thiết bị này (localStorage). Không có tài khoản, không đồng bộ, không gửi lên máy chủ.</li>
+        <li><b>Tính toán</b> (âm lịch, Bát Tự, Tử Vi, Kinh Dịch, chọn ngày) chạy ngay trên thiết bị.</li>
+        <li><b>KimKim AI</b> là ngoại lệ: khi bạn hỏi, câu hỏi và dữ liệu cần thiết được gửi qua máy chủ KimKim tới nhà cung cấp mô hình (Anthropic). Hồ sơ ngày sinh chỉ được gửi khi bạn bật chia sẻ cho từng hồ sơ; tên thật không được gửi. Máy chủ KimKim không ghi lại nội dung hỏi đáp. Hội thoại AI chỉ giữ trong tab đang mở, không tự lưu và không tự đưa vào ảnh chia sẻ.</li>
+        <li><b>Ảnh chia sẻ</b> mặc định ẩn tên, ngày giờ sinh và câu hỏi riêng; bạn xem trước đúng nội dung trước khi tải. KimKim không tạo đường dẫn kết quả công khai.</li>
+      </ul>
+      <div className="btn-row">
+        {ai.consented ? (
+          <button className="btn btn-secondary btn-sm" onClick={() => { ai.revokeConsent(); ai.clear(); toast('Đã tắt đồng ý dùng KimKim AI và xoá hội thoại đang mở.') }}>Tắt đồng ý dùng KimKim AI</button>
+        ) : (
+          <span className="small muted">Bạn chưa đồng ý dùng KimKim AI.</span>
+        )}
+        {confirm ? (
+          <button className="btn btn-danger btn-sm" onClick={() => { clearAll(); ai.clear(); setConfirm(false); toast('Đã xoá toàn bộ dữ liệu KimKim trên thiết bị này.') }}>Xác nhận xoá hết</button>
+        ) : (
+          <button className="btn btn-ghost btn-sm" onClick={() => setConfirm(true)}>Xoá toàn bộ dữ liệu trên thiết bị…</button>
+        )}
+      </div>
+      {confirm && <p className="small" role="alert">Thao tác này xoá mọi hồ sơ, Sổ tay, quẻ đang mở và lựa chọn đồng ý AI. Không thể hoàn tác.</p>}
+    </section>
   )
 }
 

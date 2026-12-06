@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Notice, PageHead, Segmented, useToast } from '../design-system/ui'
 import { IcEdit, IcPerson, IcPlus, IcTrash } from '../design-system/icons'
@@ -67,6 +67,61 @@ export function ProfileList() {
   )
 }
 
+/** Khi chưa chọn hồ sơ: lời mời tạo lá số rõ ràng, thử hồ sơ mẫu, giải thích thông tin cần có. */
+export function ProfileGate({ module, returnTo, onPick, needTime }: { module: string; returnTo: string; onPick: (id: string) => void; needTime: 'required' | 'optional' }) {
+  const [profiles] = useProfiles()
+  return (
+    <section className="gate-profile" aria-labelledby="gate-h">
+      <div className="do-sheet">
+        <h2 id="gate-h">Để lập {module}, KimKim cần</h2>
+        <ul className="need">
+          <li><span>1</span><div><b>Ngày sinh</b> — âm lịch hoặc dương lịch đều được.</div></li>
+          <li><span>2</span><div><b>Giờ sinh</b> — {needTime === 'required' ? 'giờ chính xác hoặc khung giờ ước lượng (ví dụ "giờ Thìn"). Không rõ giờ thì Tử Vi chưa lập được, nhưng Bát Tự 3 trụ vẫn xem được.' : 'không bắt buộc. Không rõ giờ: tính 3 trụ, phần phụ thuộc giờ hiển thị dạng khoảng — KimKim không tự giả định 12:00.'}</div></li>
+          <li><span>3</span><div><b>Nơi sinh</b> — để lấy đúng múi giờ, kể cả giờ lịch sử.</div></li>
+          <li><span>4</span><div><b>Giới tính theo quy ước cổ</b> — chỉ để xác định chiều đại hạn/đại vận. Có thể bỏ trống.</div></li>
+        </ul>
+        <p className="small muted" style={{ marginTop: 12, marginBottom: 0 }}>Hồ sơ chỉ lưu trên thiết bị này, dùng lại cho Tử Vi, Bát Tự và Tương hợp.</p>
+      </div>
+      <div className="gate-cta-col">
+        <Link className="btn btn-primary btn-block" to={`/la-so/ho-so/moi?next=${encodeURIComponent(returnTo)}`}><IcPlus /> Tạo lá số của tôi</Link>
+        <button className="btn btn-secondary btn-block" onClick={() => onPick('sample-an')}>Thử hồ sơ mẫu</button>
+        {profiles.length > 0 && (
+          <div className="stack-sm" style={{ marginTop: 8 }}>
+            <span className="small muted">Hoặc dùng hồ sơ đã lưu:</span>
+            {profiles.map((p) => (
+              <button key={p.id} className="list-item" style={{ background: 'none', border: 0, borderBottom: '1px solid var(--line)', cursor: 'pointer', textAlign: 'left', font: 'inherit' }} onClick={() => onPick(p.id)}>
+                <span className="li-ico"><IcPerson /></span>
+                <span className="li-main"><span className="li-title">{profileLabel(p)}</span><span className="li-sub" style={{ display: 'block' }}>{profileSummary(p)}</span></span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** Hồ sơ đang xem — gọn, đổi được ngay. */
+export function ProfilePill({ profile, onChange, returnTo }: { profile: Profile; onChange: (id: string) => void; returnTo: string }) {
+  const [profiles] = useProfiles()
+  return (
+    <div className="profile-pill">
+      <IcPerson width={20} />
+      <span style={{ flex: '1 1 160px', minWidth: 0 }}>
+        <b>{profileLabel(profile)}</b>
+        <span className="small" style={{ display: 'block' }}>{profileSummary(profile)}</span>
+      </span>
+      <label className="sr-only" htmlFor="pill-switch">Đổi hồ sơ</label>
+      <select id="pill-switch" className="input" value={profile.id} onChange={(e) => (e.target.value === '__new' ? (window.location.hash = `#/la-so/ho-so/moi?next=${encodeURIComponent(returnTo)}`) : onChange(e.target.value))}>
+        {profiles.length > 0 && <optgroup label="Của bạn">{profiles.map((p) => <option key={p.id} value={p.id}>{profileLabel(p)}</option>)}</optgroup>}
+        <optgroup label="Hồ sơ mẫu">{SAMPLE_PROFILES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>
+        <option value="__new">+ Tạo hồ sơ mới…</option>
+      </select>
+      {!profile.sample && <Link className="icon-btn" to={`/la-so/ho-so/${profile.id}/sua?next=${encodeURIComponent(returnTo)}`} aria-label="Sửa hồ sơ"><IcEdit /></Link>}
+    </div>
+  )
+}
+
 /** Chọn hồ sơ (dùng ở Tử Vi, Bát Tự, Tương hợp) */
 export function ProfilePicker({ value, onChange, label, returnTo, exclude }: { value?: string; onChange: (id: string) => void; label: string; returnTo: string; exclude?: string }) {
   const [profiles] = useProfiles()
@@ -94,6 +149,16 @@ export function ProfilePicker({ value, onChange, label, returnTo, exclude }: { v
 }
 
 type Draft = Omit<Profile, 'id' | 'revision' | 'createdAt' | 'updatedAt'>
+type Step = 'date' | 'time' | 'more' | 'review'
+const STEPS: { id: Step; label: string }[] = [{ id: 'date', label: 'Ngày sinh' }, { id: 'time', label: 'Giờ & nơi sinh' }, { id: 'more', label: 'Thêm (tuỳ chọn)' }, { id: 'review', label: 'Xem lại' }]
+function Stepper({ step }: { step: Step }) {
+  const i = STEPS.findIndex((s) => s.id === step)
+  return (
+    <ol className="stepper" aria-label={`Bước ${i + 1}/${STEPS.length}`}>
+      {STEPS.map((s, k) => <li key={s.id} className={k < i ? 'done' : k === i ? 'now' : ''} aria-current={k === i ? 'step' : undefined}><span>{k + 1}</span>{s.label}</li>)}
+    </ol>
+  )
+}
 const emptyDraft = (): Draft => ({ name: '', calendar: 'solar', y: 1995, m: 1, d: 1, lunarLeap: false, timeMode: 'exact', hour: 8, minute: 0, placeId: 'hn', sex: undefined, trueSolarTime: false })
 
 let ZONES: string[] = []
@@ -109,10 +174,32 @@ export function ProfileEditor() {
   const nav = useNavigate()
   const toast = useToast()
   const existing = id ? getProfile(id) : undefined
-  const [d, setD] = useState<Draft>(() => (existing && !existing.sample ? { ...existing } : emptyDraft()))
-  const [step, setStep] = useState<'form' | 'review'>('form')
+  const draftKey = `kimkim.draft.${id ?? 'new'}`
+  const saved0 = (() => {
+    try {
+      const raw = sessionStorage.getItem(draftKey)
+      return raw ? (JSON.parse(raw) as { d: Draft; step: Step }) : null
+    } catch {
+      return null
+    }
+  })()
+  const [d, setD] = useState<Draft>(() => saved0?.d ?? (existing && !existing.sample ? { ...existing } : emptyDraft()))
+  const [step, setStep] = useState<Step>(saved0?.step ?? 'date')
   const [touched, setTouched] = useState(false)
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }))
+  // Giữ dữ liệu đang nhập khi quay lại / tải lại trang (chỉ trong phiên của tab này)
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify({ d, step }))
+    } catch {
+      /* bỏ qua */
+    }
+  }, [d, step, draftKey])
+  const go = (s: Step) => {
+    setTouched(false)
+    setStep(s)
+    window.scrollTo(0, 0)
+  }
 
   const errors = useMemo(() => {
     const e: Record<string, string> = {}
@@ -153,12 +240,21 @@ export function ProfileEditor() {
     </div>
   )
 
+  const dateErr = errors.d || errors.m || errors.y
+  const timeErr = errors.time || errors.tz || errors.lon
+  const head = (
+    <PageHead title={existing ? 'Sửa hồ sơ' : 'Tạo lá số của bạn'} eyebrow="Hồ sơ ngày sinh" back={{ to: sp.get('next') ?? '/la-so/ho-so', label: 'Quay lại' }}>
+      <p>Chỉ cần điều bạn biết chắc. Dữ liệu chỉ lưu trên thiết bị này.</p>
+    </PageHead>
+  )
+
   if (step === 'review' && resolved) {
     const offset = zoneOffsetMinutes(resolved.timeZone, resolved.solar.y, resolved.solar.m, resolved.solar.d, resolved.hour ?? 12, resolved.minute ?? 0)
     const tuvi = tuviReadiness(draftProfile)
     return (
       <>
-        <PageHead title="Xem lại trước khi lưu" eyebrow="Bước 2/2" />
+        {head}
+        <Stepper step="review" />
         <div className="panel stack">
           <dl className="kv">
             <dt>Tên hiển thị</dt><dd>{d.name || '(không đặt tên)'}</dd>
@@ -182,11 +278,12 @@ export function ProfileEditor() {
           </div>
         </div>
         <div className="btn-row" style={{ marginTop: 16 }}>
-          <button className="btn btn-secondary" onClick={() => setStep('form')}><IcEdit /> Sửa lại</button>
+          <button className="btn btn-secondary" onClick={() => go('date')}><IcEdit /> Sửa lại</button>
           <button
             className="btn btn-primary"
             onClick={() => {
               const saved = saveProfile({ ...d, id: existing?.id })
+              try { sessionStorage.removeItem(draftKey) } catch { /* bỏ qua */ }
               toast(existing ? 'Đã cập nhật hồ sơ. Kết quả cũ cần xem lại.' : 'Đã lưu hồ sơ trên thiết bị này.')
               const next = sp.get('next')
               nav(next ? `${next}${next.includes('?') ? '&' : '?'}p=${saved.id}` : '/la-so/ho-so', { replace: true })
@@ -199,40 +296,51 @@ export function ProfileEditor() {
     )
   }
 
-  return (
-    <>
-      <PageHead title={existing ? 'Sửa hồ sơ' : 'Hồ sơ mới'} eyebrow="Bước 1/2" back={{ to: sp.get('next') ?? '/la-so/ho-so', label: 'Quay lại' }}>
-        <p>Chỉ cần điều bạn biết chắc. Thiếu giờ sinh vẫn dùng được nhiều tính năng.</p>
-      </PageHead>
-      <form
-        className="panel stack"
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault()
-          setTouched(true)
-          if (valid) setStep('review')
-        }}
-      >
-        <div className="field">
-          <label htmlFor="f-name">Tên hiển thị <span className="muted small">(không bắt buộc)</span></label>
-          <input id="f-name" className="input" maxLength={40} value={d.name} onChange={(e) => set('name', e.target.value)} placeholder="Ví dụ: Mẹ, Lan, Tôi" />
-        </div>
-        <div className="field">
-          <span className="field-label">Ngày sinh theo</span>
-          <Segmented label="Loại lịch" value={d.calendar} onChange={(v) => set('calendar', v)} options={[{ id: 'solar', label: 'Dương lịch' }, { id: 'lunar', label: 'Âm lịch' }]} />
-        </div>
-        <div className="row-3">
-          {numInput('d', 'Ngày', 1, 31)}
-          {numInput('m', 'Tháng', 1, 12)}
-          {numInput('y', 'Năm', 1900, 2100)}
-        </div>
-        {touched && (errors.d || errors.m || errors.y) && <div className="err small" role="alert" style={{ color: 'var(--son-deep)', fontWeight: 600 }}>{errors.d || errors.m || errors.y}</div>}
-        {d.calendar === 'lunar' && (
-          <label className="check">
-            <input type="checkbox" checked={d.lunarLeap} onChange={(e) => set('lunarLeap', e.target.checked)} />
-            <span>Tháng nhuận <span className="small muted" style={{ display: 'block' }}>Chỉ đánh dấu nếu giấy tờ ghi rõ "tháng nhuận".</span></span>
-          </label>
-        )}
+  const next = (to: Step, ok: boolean) => (e: React.FormEvent) => {
+    e.preventDefault()
+    setTouched(true)
+    if (ok) go(to)
+  }
+
+  if (step === 'date' || (step === 'review' && !resolved)) {
+    return (
+      <>
+        {head}
+        <Stepper step="date" />
+        <form className="panel stack" noValidate onSubmit={next('time', !dateErr)}>
+          <div className="field">
+            <span className="field-label">Ngày sinh ghi theo</span>
+            <Segmented label="Loại lịch" value={d.calendar} onChange={(v) => set('calendar', v)} options={[{ id: 'solar', label: 'Dương lịch' }, { id: 'lunar', label: 'Âm lịch' }]} />
+          </div>
+          <div className="row-3">
+            {numInput('d', 'Ngày', 1, 31)}
+            {numInput('m', 'Tháng', 1, 12)}
+            {numInput('y', 'Năm', 1900, 2100)}
+          </div>
+          {touched && dateErr && <div className="err small" role="alert" style={{ color: 'var(--son-deep)', fontWeight: 600 }}>{dateErr}</div>}
+          {d.calendar === 'lunar' && (
+            <label className="check">
+              <input type="checkbox" checked={d.lunarLeap} onChange={(e) => set('lunarLeap', e.target.checked)} />
+              <span>Tháng nhuận <span className="small muted" style={{ display: 'block' }}>Chỉ đánh dấu nếu giấy tờ ghi rõ "tháng nhuận".</span></span>
+            </label>
+          )}
+          <div className="field">
+            <label htmlFor="f-name">Tên gọi <span className="muted small">(không bắt buộc)</span></label>
+            <input id="f-name" className="input" maxLength={40} value={d.name} onChange={(e) => set('name', e.target.value)} placeholder="Ví dụ: Tôi, Mẹ, Lan" />
+            <span className="hint">Tên chỉ hiển thị trên máy bạn, mặc định bị ẩn khi chia sẻ ảnh và không gửi cho KimKim AI.</span>
+          </div>
+          <div className="btn-row"><button type="submit" className="btn btn-primary">Tiếp: giờ sinh</button></div>
+        </form>
+      </>
+    )
+  }
+
+  if (step === 'time') {
+    return (
+      <>
+        {head}
+        <Stepper step="time" />
+        <form className="panel stack" noValidate onSubmit={next('more', !timeErr)}>
         <div className="field">
           <span className="field-label">Giờ sinh</span>
           <Segmented<TimeMode> label="Giờ sinh" value={d.timeMode} onChange={(v) => set('timeMode', v)} options={[{ id: 'exact', label: 'Biết giờ' }, { id: 'approx', label: 'Ước lượng' }, { id: 'unknown', label: 'Không rõ giờ sinh' }]} />
@@ -246,7 +354,7 @@ export function ProfileEditor() {
               {APPROX_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           )}
-          {d.timeMode === 'unknown' && <span className="hint">KimKim sẽ không tự giả định giờ (ví dụ 12:00). Tử Vi và trụ giờ Bát Tự sẽ tạm khoá.</span>}
+          {d.timeMode === 'unknown' && <span className="hint">Không sao. KimKim không tự giả định giờ (ví dụ 12:00): Bát Tự tính 3 trụ và tuổi khởi vận hiển thị dạng khoảng; Tử Vi cần ít nhất khung giờ ước lượng.</span>}
           {touched && errors.time && <span className="err">{errors.time}</span>}
         </div>
         <div className="field">
@@ -272,6 +380,20 @@ export function ProfileEditor() {
           )}
           {touched && (errors.tz || errors.lon) && <span className="err">{errors.tz || errors.lon}</span>}
         </div>
+          <div className="btn-row">
+            <button type="button" className="btn btn-secondary" onClick={() => go('date')}>Quay lại</button>
+            <button type="submit" className="btn btn-primary">Tiếp</button>
+          </div>
+        </form>
+      </>
+    )
+  }
+
+  return (
+    <>
+      {head}
+      <Stepper step="more" />
+      <form className="panel stack" noValidate onSubmit={next('review', valid)}>
         <div className="field">
           <label htmlFor="f-sex">Giới tính theo quy ước truyền thống <span className="muted small">(không bắt buộc)</span></label>
           <select id="f-sex" className="input" value={d.sex ?? ''} onChange={(e) => set('sex', (e.target.value || undefined) as Draft['sex'])}>
@@ -289,9 +411,10 @@ export function ProfileEditor() {
           </span>
         </label>
         <div className="btn-row">
-          <button type="submit" className="btn btn-primary" disabled={touched && !valid}>Tiếp: xem lại</button>
+          <button type="button" className="btn btn-secondary" onClick={() => go('time')}>Quay lại</button>
+          <button type="submit" className="btn btn-primary">Tiếp: xem lại</button>
         </div>
-        {touched && !valid && <p className="small" role="alert" style={{ color: 'var(--son-deep)' }}>Vui lòng kiểm tra các ô được đánh dấu.</p>}
+        {touched && !valid && <p className="small" role="alert" style={{ color: 'var(--son-deep)' }}>Còn thông tin chưa hợp lệ ở bước trước: {Object.values(errors).join(' ')}</p>}
       </form>
       <p className="small muted" style={{ marginTop: 12 }}>Ngày sinh âm lịch có giờ Tý muộn (23:00–23:59): nhập ngày theo tờ lịch của buổi tối hôm đó; KimKim tự áp quy ước đổi ngày lúc 23 giờ. Năm sinh trước {thisYear - 100} vẫn tính được nhưng múi giờ lịch sử có thể kém chính xác.</p>
     </>

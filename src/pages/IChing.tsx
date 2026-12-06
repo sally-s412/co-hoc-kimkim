@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CoinFace } from '../design-system/art'
 import { IcSave, IcShare, IcNext } from '../design-system/icons'
-import { Disclosure, KimKimExplains, MethodBox, Notice, PageHead, useToast } from '../design-system/ui'
+import { Disclosure, KimKimExplains, MethodBox, Notice, PageHead, Stage, SourceTag, useToast } from '../design-system/ui'
+import { useAssistantScreen } from '../ai/assistant'
+import { AskKimKim } from '../ai/AssistantPanel'
 import { castResult, ICHING_METHOD, isMoving, lineFromCoins, linesOfHexagram, tossCoins, trigramsOf, type Coin, type LineValue } from '../engines/iching'
-import { HEXAGRAMS, LINE_HINTS, LINE_POSITIONS } from '../content/hexagrams'
+import { HEXAGRAMS, LINE_POSITION_MEANINGS, LINE_POSITIONS, LINE_SOURCE } from '../content/hexagrams'
 import { useStored } from '../lib/storage'
 import { addEntry } from '../journal/journal'
 import { ShareSheet, type ShareContent } from '../sharing/share'
@@ -38,6 +40,19 @@ export default function IChingPage() {
   const [confirmNew, setConfirmNew] = useState(false)
   const toast = useToast()
   const done = cast && cast.throws.length === 6
+  const doneSig = done ? cast!.throws.map((t) => t.value).join('') : ''
+  useAssistantScreen(
+    done
+      ? {
+          screen: 'iching-result',
+          title: 'Quẻ Kinh Dịch vừa gieo',
+          facts: { note: 'Câu hỏi khi gieo quẻ là riêng tư và KHÔNG được gửi; người dùng có thể tự nhắc lại trong câu hỏi.' },
+          prefetch: [{ name: 'explain_hexagram', input: { cast_id: 'current' } }],
+          suggestions: ['Giải thích quẻ vừa gieo bằng lời dễ hiểu', 'Hào động trong quẻ này gợi điều gì?', 'Quẻ chủ và quẻ biến liên hệ với nhau thế nào?'],
+        }
+      : { screen: 'iching', title: 'Gieo quẻ Kinh Dịch', suggestions: ['Nên đặt câu hỏi thế nào khi gieo quẻ?', 'Hào động là gì?'] },
+    [doneSig],
+  )
 
   const start = () => setCast({ question: question.trim(), throws: [], at: Date.now() })
   const throwOnce = () => {
@@ -65,9 +80,9 @@ export default function IChingPage() {
   if (!cast) {
     return (
       <>
-        <PageHead title="Gieo quẻ Kinh Dịch" eyebrow="Khám phá" back={{ to: '/kham-pha', label: 'Khám phá' }}>
+        <Stage scene="pond" title="Gieo quẻ Kinh Dịch" eyebrow="Ngẫm việc" back={{ to: '/kham-pha', label: 'Khám phá' }}>
           <p>Gieo ba đồng xu sáu lần. Mỗi lần cho một hào, xếp từ dưới lên. Hãy giữ câu hỏi trong đầu — hoặc viết ra nếu muốn.</p>
-        </PageHead>
+        </Stage>
         <div className="panel stack">
           <div className="field">
             <label htmlFor="q">Câu hỏi của bạn <span className="muted small">(không bắt buộc, chỉ lưu trên máy)</span></label>
@@ -92,10 +107,19 @@ export default function IChingPage() {
     return (
       <>
         <PageHead title="Gieo quẻ Kinh Dịch" eyebrow={`Hào ${cast.throws.length + 1}/6`} back={{ to: '/kham-pha', label: 'Khám phá' }} />
-        <div className="cast-layout">
-          <div className="panel stack" style={{ alignItems: 'center' }}>
+        <div className="ritual-wrap">
+          <div className="ritual">
+            {cast.question && <p className="ritual-q">“{cast.question}”</p>}
             <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={6} aria-valuenow={cast.throws.length} aria-label="Tiến độ gieo">
               {[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className={i < cast.throws.length ? 'on' : ''} />)}
+            </div>
+            <span className="sr-only">Quẻ đang hình thành từ dưới lên</span>
+            <div className="hexfig hexfig-md partial" aria-label="Các hào đã gieo">
+              {[5, 4, 3, 2, 1, 0].map((i) => (
+                <div key={i} className={`hexline ${i < values.length ? (partialLines[i] ? 'yang' : 'yin') : 'empty'} ${i < values.length && isMoving(values[i]) ? 'moving' : ''}`}>
+                  {i < values.length ? (partialLines[i] ? <span /> : (<><span /><span /></>)) : <span />}
+                </div>
+              ))}
             </div>
             <div className={`coins ${flipping ? 'flipping' : ''}`} aria-live="polite">
               {(last && !flipping ? last.coins : [null, null, null]).map((c, i) => (
@@ -107,17 +131,6 @@ export default function IChingPage() {
               Gieo hào {cast.throws.length + 1}
             </button>
             <button className="btn btn-ghost" onClick={throwRest} disabled={flipping}>Bỏ qua hiệu ứng · gieo các hào còn lại</button>
-          </div>
-          <div className="panel stack-sm">
-            <b>Quẻ đang hình thành (từ dưới lên)</b>
-            <div className="hexfig hexfig-md partial" aria-label="Các hào đã gieo">
-              {[5, 4, 3, 2, 1, 0].map((i) => (
-                <div key={i} className={`hexline ${i < values.length ? (partialLines[i] ? 'yang' : 'yin') : 'empty'} ${i < values.length && isMoving(values[i]) ? 'moving' : ''}`}>
-                  {i < values.length ? (partialLines[i] ? <span /> : (<><span /><span /></>)) : <span />}
-                </div>
-              ))}
-            </div>
-            {cast.question && <p className="small muted">Câu hỏi: {cast.question}</p>}
           </div>
         </div>
       </>
@@ -166,26 +179,42 @@ export default function IChingPage() {
             Trên: {tri.upper.name} ({tri.upper.nature}) · Dưới: {tri.lower.name} ({tri.lower.nature}){r.moving.length ? ` · Hào động: ${r.moving.join(', ')}` : ' · Không có hào động'}
           </p>
         </div>
-        <article className="panel reading">
-          <p className="lead">{P.keyword}.</p>
-          <p>{P.summary}</p>
+        <article className="do-sheet reading">
+          <div className="source-block">
+            <div className="src-row"><SourceTag kind="calc">Quẻ: kết quả gieo, tra bảng Văn Vương</SourceTag></div>
+            <p className="small muted" style={{ margin: 0 }}>Quẻ chủ {P.n} · {P.full}{R ? ` → quẻ biến ${R.n} · ${R.full}` : ''}{r.moving.length ? ` · hào động ${r.moving.join(', ')}` : ' · không có hào động'}.</p>
+          </div>
+          <div className="source-block">
+            <div className="src-row"><SourceTag kind="curated">Lời giải: KimKim biên soạn</SourceTag></div>
+            <p className="lead">{P.keyword}.</p>
+            <p>{P.summary}</p>
+            {R && (
+              <>
+                <h3>Quẻ biến: {R.full}</h3>
+                <p>{R.keyword}. {R.summary}</p>
+                <p className="small muted">Quẻ chủ thường được hiểu là tình thế hiện tại; quẻ biến gợi hướng chuyển hoá khi các hào động thay đổi.</p>
+              </>
+            )}
+            <h3>Gợi ý suy ngẫm</h3>
+            <p>{P.reflect}</p>
+          </div>
           {r.moving.length > 0 && (
-            <>
-              <h3>Hào động</h3>
+            <div className="source-block">
+              <div className="src-row"><SourceTag kind="curated">{LINE_SOURCE.label}</SourceTag></div>
+              <h3 style={{ marginTop: 4 }}>Hào động — ý nghĩa vị trí hào</h3>
+              <p className="small muted">{LINE_SOURCE.note}</p>
               <ul>
-                {r.moving.map((m) => <li key={m}><b>{LINE_POSITIONS[m - 1]}:</b> {LINE_HINTS[m - 1]}</li>)}
+                {r.moving.map((m) => <li key={m}><b>{LINE_POSITIONS[m - 1]}:</b> {LINE_POSITION_MEANINGS[m - 1]}</li>)}
               </ul>
-            </>
+            </div>
           )}
-          {R && (
-            <>
-              <h3>Quẻ biến: {R.full}</h3>
-              <p>{R.keyword}. {R.summary}</p>
-              <p className="small muted">Quẻ chủ thường được hiểu là tình thế hiện tại; quẻ biến gợi hướng chuyển hoá khi các hào động thay đổi.</p>
-            </>
-          )}
-          <h3>Gợi ý suy ngẫm</h3>
-          <p>{P.reflect}</p>
+          <div className="source-block">
+            <div className="src-row"><SourceTag kind="traditional" /></div>
+            <p className="small muted">Thoán từ và Hào từ nguyên văn (cùng bản dịch có ghi nguồn) chưa có trong bản này. KimKim không tự đặt lời hào riêng cho từng quẻ khi chưa có nguồn rõ ràng.</p>
+          </div>
+          <div className="ai-entry">
+            <AskKimKim label="Giải thích quẻ vừa gieo" question="Giải thích quẻ vừa gieo: quẻ chủ, hào động và quẻ biến nói gì, nói bằng lời dễ hiểu." />
+          </div>
           <Disclosure title="Chi tiết sáu lần gieo">
             <ol className="small" style={{ paddingLeft: 20 }}>
               {cast.throws.map((t, i) => <li key={i}>Hào {i + 1}: {t.coins.join(' + ')} = {VALUE_LABEL[t.value]}</li>)}
@@ -215,7 +244,7 @@ export default function IChingPage() {
               kind: 'iching',
               title: `${P.full}${R ? ' → ' + R.short : ''}`,
               subtitle: cast.question || undefined,
-              data: { primary: r.primary, resulting: r.resulting, moving: r.moving, primaryLines: r.primaryLines, question: cast.question, lines: [{ h: P.keyword, t: P.summary }, ...(R ? [{ h: `Quẻ biến ${R.full}`, t: R.summary }] : []), { h: 'Suy ngẫm', t: P.reflect }] },
+              data: { primary: r.primary, resulting: r.resulting, moving: r.moving, primaryLines: r.primaryLines, values, question: cast.question, lines: [{ h: P.keyword, t: P.summary }, ...(R ? [{ h: `Quẻ biến ${R.full}`, t: R.summary }] : []), { h: 'Suy ngẫm', t: P.reflect }] },
             })
             toast('Đã lưu vào Sổ tay.')
           }}

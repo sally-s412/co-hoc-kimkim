@@ -6,6 +6,8 @@
  */
 import { astro } from 'iztro'
 import { BRANCHES } from './canchi'
+import { jdFromDate, jdToDate } from './astro'
+import { lunarToSolar, solarToLunar } from './lunar'
 
 export { TUVI_METHOD } from './tuviMethod'
 
@@ -76,16 +78,22 @@ export function computeTuvi(input: TuviInput): TuviOutcome {
     }
   }
   const raw = a.rawDates.lunarDate
-  const expectedDayShift = input.timeIndex === 12 ? 1 : 0
+  const expected = expectedEngineLunarDate(input)
+  if (!expected) {
+    return { ok: false, reason: 'Ngày âm lịch đã nhập không tồn tại trong lịch âm Việt Nam.' }
+  }
   if (
-    raw.lunarYear !== input.lunarYear ||
-    raw.lunarMonth !== input.lunarMonth ||
-    (expectedDayShift === 0 && raw.lunarDay !== input.lunarDay) ||
-    raw.isLeap !== input.leap
+    raw.lunarYear !== expected.year ||
+    raw.lunarMonth !== expected.month ||
+    raw.lunarDay !== expected.day ||
+    raw.isLeap !== expected.leap
   ) {
-    // Giờ Tý muộn có thể đẩy sang tháng kế — chấp nhận khi đúng 1 ngày; còn lại coi là không khớp
-    if (!(expectedDayShift === 1)) {
-      return { ok: false, reason: 'Ngày âm engine nhận được không khớp ngày âm Việt Nam đã nhập, nên KimKim không hiển thị lá số để tránh sai lệch.' }
+    return {
+      ok: false,
+      reason:
+        input.timeIndex === 12
+          ? `Giờ Tý muộn được tính sang ngày âm kế tiếp. Theo lịch âm Việt Nam, ngày kế tiếp là ${fmtLunar(expected)}, nhưng engine an sao (theo lịch Trung Hoa) lại chuyển sang ${fmtLunar({ year: raw.lunarYear, month: raw.lunarMonth, day: raw.lunarDay, leap: raw.isLeap })}. Hai lịch khác nhau về độ dài tháng ở đây, nên KimKim không hiển thị lá số để tránh sai lệch.`
+          : 'Ngày âm engine nhận được không khớp ngày âm Việt Nam đã nhập, nên KimKim không hiển thị lá số để tránh sai lệch.',
     }
   }
   const palaces: TuviPalace[] = a.palaces.map((p) => ({
@@ -127,4 +135,22 @@ export function soulBranchFormula(lunarMonth: number, hourBranchIdx: number): nu
 /** Vị trí cung Thân: từ Dần đếm thuận theo tháng, thuận theo giờ. */
 export function bodyBranchFormula(lunarMonth: number, hourBranchIdx: number): number {
   return (2 + (lunarMonth - 1) + hourBranchIdx) % 12
+}
+
+type LunarYMD = { year: number; month: number; day: number; leap: boolean }
+const fmtLunar = (d: LunarYMD) => `${d.day}/${d.month}${d.leap ? ' (nhuận)' : ''}/${d.year} ÂL`
+
+/**
+ * Ngày âm mà engine PHẢI dùng để an sao.
+ * - Giờ Tý sớm (0) … Hợi (11): chính ngày âm đã nhập.
+ * - Giờ Tý muộn (12): ngày âm Việt Nam KẾ TIẾP (có thể sang tháng mới, tháng nhuận, hoặc năm mới).
+ * Trả null nếu ngày nhập không tồn tại trong lịch âm Việt Nam.
+ */
+export function expectedEngineLunarDate(input: Pick<TuviInput, 'lunarYear' | 'lunarMonth' | 'lunarDay' | 'leap' | 'timeIndex'>): LunarYMD | null {
+  const solar = lunarToSolar(input.lunarDay, input.lunarMonth, input.lunarYear, input.leap)
+  if (!solar) return null
+  if (input.timeIndex !== 12) return { year: input.lunarYear, month: input.lunarMonth, day: input.lunarDay, leap: input.leap }
+  const next = jdToDate(jdFromDate(solar.day, solar.month, solar.year) + 1)
+  const l = solarToLunar(next.day, next.month, next.year)
+  return { year: l.year, month: l.month, day: l.day, leap: l.leap }
 }

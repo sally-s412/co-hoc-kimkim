@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { Link } from 'react-router-dom'
 import { IcBack, IcClose, IcInfo, IcWarn } from './icons'
 import { Seal } from './art'
+import { Scene, type SceneName } from './scenes'
 
 // ——— Toast ———
 const ToastCtx = createContext<(msg: string) => void>(() => {})
@@ -136,7 +137,7 @@ export function KimKimExplains({ explain }: { explain: Explain }) {
         <Seal size={36} mood="think" />
         <div>
           <b>KimKim giải thích thêm</b>
-          <div className="small muted">Lời giải thích soạn sẵn, không do AI tạo.</div>
+          <div className="small muted"><span className="src-tag src-curated">Nội dung KimKim biên soạn</span> không do AI tạo</div>
         </div>
       </div>
       <div className="chips">
@@ -230,4 +231,32 @@ export async function downloadBlob(blob: Blob, filename: string): Promise<boolea
   } catch {
     return false
   }
+}
+
+// ——— Sân khấu hoạt động: dải minh hoạ + tiêu đề trên "tờ giấy dó" ———
+export function Stage({ scene, title, eyebrow, back, children, compact }: { scene: SceneName; title: string; eyebrow?: string; back?: { to: string; label: string }; children?: ReactNode; compact?: boolean }) {
+  useEffect(() => {
+    document.title = `${title} · KimKim Cổ Học`
+  }, [title])
+  return (
+    <header className={`stage stage-${scene} ${compact ? 'stage-compact' : ''}`}>
+      <div className="stage-art" aria-hidden="true"><Scene name={scene} title="" /></div>
+      <div className="stage-slip">
+        {back && (
+          <Link className="backlink" to={back.to}>
+            <IcBack /> {back.label}
+          </Link>
+        )}
+        {eyebrow && <div className="eyebrow">{eyebrow}</div>}
+        <h1>{title}</h1>
+        {children}
+      </div>
+    </header>
+  )
+}
+
+/** Nhãn nguồn: dữ liệu tính toán / nội dung biên soạn / văn bản truyền thống / diễn giải AI. */
+export function SourceTag({ kind, children }: { kind: 'calc' | 'curated' | 'traditional' | 'ai'; children?: ReactNode }) {
+  const label = { calc: 'Dữ liệu từ bộ tính', curated: 'Nội dung KimKim biên soạn', traditional: 'Văn bản truyền thống', ai: 'Diễn giải AI' }[kind]
+  return <span className={`src-tag src-${kind}`}>{children ?? label}</span>
 }

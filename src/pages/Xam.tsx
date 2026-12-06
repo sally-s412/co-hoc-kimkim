@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { StickTube } from '../design-system/art'
 import { IcSave, IcShare } from '../design-system/icons'
-import { Disclosure, KimKimExplains, Notice, PageHead, useToast } from '../design-system/ui'
+import { Disclosure, KimKimExplains, Notice, PageHead, Stage, useToast } from '../design-system/ui'
+import { useAssistantScreen } from '../ai/assistant'
 import { TOPIC_FRAMING, XAM, XAM_SET_NAME, XAM_TOPICS } from '../content/xam'
 import { useStored } from '../lib/storage'
 import { addEntry } from '../journal/journal'
@@ -28,6 +29,13 @@ export default function XamPage() {
   const [confirmNew, setConfirmNew] = useState(false)
   const toast = useToast()
   const startY = useRef<number | null>(null)
+  const drawn = draw ? XAM.find((s) => s.n === draw.n) : null
+  useAssistantScreen(
+    drawn
+      ? { screen: 'xam', title: `Xăm số ${drawn.n}`, facts: { xam_number: drawn.n, xam_title: drawn.title, set: 'Bộ xăm KimKim (sáng tác mới, 2026) — không phải xăm đền chùa nào', note: 'Câu hỏi khi xin xăm là riêng tư, không gửi.' }, suggestions: ['Quẻ xăm này gợi mình suy ngẫm điều gì?', 'Xin xăm khác gieo quẻ Kinh Dịch thế nào?'] }
+      : { screen: 'xam-setup', title: 'Xin xăm', suggestions: ['Xin xăm KimKim là gì?', 'Nên đặt câu hỏi thế nào?'] },
+    [drawn?.n],
+  )
 
   const shake = () => {
     if (shaking) return
@@ -103,9 +111,9 @@ export default function XamPage() {
   if (stage === 'setup') {
     return (
       <>
-        <PageHead title="Xin xăm KimKim" eyebrow="Khám phá" back={{ to: '/kham-pha', label: 'Khám phá' }}>
+        <Stage scene="pond" title="Xin xăm KimKim" eyebrow="Ngẫm việc" back={{ to: '/kham-pha', label: 'Khám phá' }}>
           <p>Một quẻ thơ nhỏ để nghĩ về điều đang bận lòng. Bộ xăm do KimKim sáng tác, không mô phỏng đền chùa nào.</p>
-        </PageHead>
+        </Stage>
         <div className="panel stack">
           <div className="field">
             <span className="field-label">Chủ đề</span>
