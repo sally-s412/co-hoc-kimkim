@@ -18,6 +18,7 @@ import './design-system/tokens.css'
 import './design-system/components.css'
 import './pages/pages.css'
 import './design-system/nepviet.css'
+import './design-system/theme.css'
 import App from './App'
 
 createRoot(document.getElementById('root')!).render(

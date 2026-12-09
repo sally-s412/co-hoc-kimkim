@@ -80,7 +80,7 @@ export default function IChingPage() {
   if (!cast) {
     return (
       <>
-        <Stage scene="pond" title="Gieo quẻ Kinh Dịch" eyebrow="Ngẫm việc" back={{ to: '/kham-pha', label: 'Khám phá' }}>
+        <Stage scene="pond" title="Gieo quẻ Kinh Dịch" eyebrow="Ngẫm việc" back={{ to: '/gieo-que', label: 'Gieo quẻ' }}>
           <p>Gieo ba đồng xu sáu lần. Mỗi lần cho một hào, xếp từ dưới lên. Hãy giữ câu hỏi trong đầu — hoặc viết ra nếu muốn.</p>
         </Stage>
         <div className="panel stack">
@@ -106,7 +106,7 @@ export default function IChingPage() {
     const last = cast.throws[cast.throws.length - 1]
     return (
       <>
-        <PageHead title="Gieo quẻ Kinh Dịch" eyebrow={`Hào ${cast.throws.length + 1}/6`} back={{ to: '/kham-pha', label: 'Khám phá' }} />
+        <PageHead title="Gieo quẻ Kinh Dịch" eyebrow={`Hào ${cast.throws.length + 1}/6`} back={{ to: '/gieo-que', label: 'Gieo quẻ' }} />
         <div className="ritual-wrap">
           <div className="ritual">
             {cast.question && <p className="ritual-q">“{cast.question}”</p>}
@@ -155,7 +155,7 @@ export default function IChingPage() {
 
   return (
     <>
-      <PageHead title={`${P.full}`} eyebrow={`Quẻ ${P.n} · Kinh Dịch`} back={{ to: '/kham-pha', label: 'Khám phá' }}>
+      <PageHead title={`${P.full}`} eyebrow={`Quẻ ${P.n} · Kinh Dịch`} back={{ to: '/gieo-que', label: 'Gieo quẻ' }}>
         {cast.question && <p>Câu hỏi: <i>{cast.question}</i></p>}
       </PageHead>
       <div className="result-layout">

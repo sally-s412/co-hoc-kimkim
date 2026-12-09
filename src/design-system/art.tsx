@@ -1,3 +1,4 @@
+import { Mascot } from '../brand/Mascot'
 /* Minh hoạ "Nếp Việt" — vẽ riêng cho KimKim, phong cách khắc gỗ phẳng. Bối cảnh hư cấu, không mô phỏng di tích có thật. */
 import type { SVGProps } from 'react'
 
@@ -107,22 +108,9 @@ export function Courtyard(props: SVGProps<SVGSVGElement>) {
   )
 }
 
-/** Con dấu KimKim — linh vật dạng ấn son, có "đôi mắt" nhỏ (không phải thần linh). */
-export function Seal({ size = 40, mood = 'smile' }: { size?: number; mood?: 'smile' | 'think' }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
-      <rect x="3" y="3" width="42" height="42" rx="9" fill="#963e34" />
-      <rect x="7" y="7" width="34" height="34" rx="6" fill="none" stroke="#f5ecdd" strokeWidth="1.6" strokeDasharray="5 2.2" />
-      <circle cx="18" cy="21" r="2.6" fill="#f5ecdd" />
-      <circle cx="30" cy="21" r="2.6" fill="#f5ecdd" />
-      {mood === 'smile' ? (
-        <path d="M18 29 q6 5 12 0" fill="none" stroke="#f5ecdd" strokeWidth="2.2" strokeLinecap="round" />
-      ) : (
-        <path d="M19 30 h10" fill="none" stroke="#f5ecdd" strokeWidth="2.2" strokeLinecap="round" />
-      )}
-      <path d="M12 12 q3 -3 6 0" fill="none" stroke="#f5ecdd" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  )
+/** Linh vật KimKim — nay là avatar Kim Kim tiên sinh (chó KimKim). Giữ tên `Seal` để không phá các màn đang dùng. */
+export function Seal({ size = 40, mood = 'smile' }: { size?: number; mood?: 'smile' | 'think' | 'wink' }) {
+  return <Mascot size={size} mood={mood} />
 }
 
 export function StickTube({ shaking = false, revealed }: { shaking?: boolean; revealed?: number | null }) {

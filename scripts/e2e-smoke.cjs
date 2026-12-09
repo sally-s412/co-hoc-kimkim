@@ -1,0 +1,67 @@
+// Smoke E2E cho các luồng chính. Chạy: npx vite build && npx vite preview --port 4173 & node scripts/e2e-smoke.cjs
+// Cần Playwright + Chromium (có sẵn trong môi trường cloud). Đổi URL bằng biến KK_URL.
+
+const { chromium } = require('playwright');
+const B = process.env.KK_URL || 'http://localhost:4173/';
+const P = { id: 'p1', name: 'Sally thử', calendar: 'solar', y: 1992, m: 8, d: 15, lunarLeap: false, timeMode: 'exact', hour: 7, minute: 30, placeId: 'hn', sex: 'female', revision: 1, createdAt: 1, updatedAt: 1 };
+const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process.exitCode = 1 };
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto(B); await p.evaluate(P => localStorage.setItem('kimkim.v1.profiles', JSON.stringify([P])), P);
+  await p.goto(B + '#/'); await p.reload(); await p.waitForTimeout(600);
+  const t1 = await p.locator('.word h2').first().innerText();
+  const c1 = await p.evaluate(() => localStorage.getItem('kimkim.v1.insights.v1'));
+  ok(/Chào Sally thử/.test(await p.locator('h1').first().innerText()), 'Home chào theo tên hồ sơ');
+  await p.reload(); await p.waitForTimeout(600);
+  const t2 = await p.locator('.word h2').first().innerText();
+  const c2 = await p.evaluate(() => localStorage.getItem('kimkim.v1.insights.v1'));
+  ok(t1 === t2 && c1 === c2 && c1, 'Reload cùng ngày: cùng thông điệp, cache không đổi (generatedAt giữ nguyên)');
+  // sửa giờ sinh
+  await p.evaluate(P => localStorage.setItem('kimkim.v1.profiles', JSON.stringify([{ ...P, hour: 23, minute: 40, revision: 2 }])), P);
+  await p.reload(); await p.waitForTimeout(600);
+  const n = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('kimkim.v1.insights.v1'))).length);
+  ok(n === 2, 'Sửa giờ sinh → bản tính mới, bản cũ được giữ (' + n + ' bản)');
+  await p.locator('summary', { hasText: 'Căn cứ' }).first().click();
+  ok(await p.getByText(/Hồ sơ đã được sửa: có 1 bản tính trước đó/).isVisible(), 'Căn cứ nêu nguồn gốc phiên bản (r2, có bản cũ)');
+  // nhật ký
+  await p.getByRole('button', { name: 'Ghi vào nhật ký' }).first().click();
+  await p.locator('textarea').fill('Ghi chú thử');
+  await p.getByRole('button', { name: 'Lưu', exact: true }).click(); await p.waitForTimeout(300);
+  const j = await p.evaluate(() => JSON.parse(localStorage.getItem('kimkim.v1.journal') || '[]'));
+  ok(j.length === 1 && j[0].kind === 'insight' && j[0].note === 'Ghi chú thử', 'Lưu Lời tiên sinh + ghi chú vào nhật ký');
+  // Vận trình tuần → ngày → back giữ kỳ
+  await p.goto(B + '#/van-trinh?ky=week&ngay=2026-12-10'); await p.waitForTimeout(500);
+  ok(await p.getByText('Tuần 7/12 – 13/12/2026').isVisible(), 'Tuần bắt đầu Thứ Hai (7/12)');
+  await p.locator('.week-strip a').nth(2).click(); await p.waitForTimeout(400);
+  ok(p.url().includes('ky=day') && p.url().includes('2026-12-09'), 'Chạm ngày trong tuần mở kỳ ngày');
+  await p.goBack(); await p.waitForTimeout(400);
+  ok(p.url().includes('ky=week'), 'Back giữ kỳ tuần');
+  await p.getByRole('button', { name: 'Kỳ sau' }).click(); await p.waitForTimeout(300);
+  ok(await p.getByText('Tuần 14/12 – 20/12/2026').isVisible(), 'Chuyển kỳ sau');
+  // theme
+  await p.goto(B + '#/cua-toi'); await p.waitForTimeout(400);
+  await p.locator('select').filter({ hasText: 'Theo hệ thống' }).selectOption('dark'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'Chọn giao diện Tối');
+  // Tử vi chạm cung
+  await p.goto(B + '#/la-so/tu-vi?p=sample-an'); await p.waitForTimeout(1500);
+  await p.locator('.tv-cell').nth(3).click(); await p.waitForTimeout(400);
+  const dlg = p.getByRole('dialog');
+  ok(await dlg.isVisible() && /Cung/.test(await dlg.getAttribute('aria-label')), 'Chạm cung Tử Vi mở sheet giải thích (' + (await dlg.getAttribute('aria-label')) + ')');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  ok(!(await dlg.isVisible()), 'Esc đóng sheet');
+  // tab active
+  await p.goto(B + '#/kham-pha/kinh-dich'); await p.waitForTimeout(400);
+  ok(await p.locator('.bottom-nav a.active').innerText() === 'Gieo quẻ', 'Kinh Dịch thuộc tab Gieo quẻ');
+  await p.goto(B + '#/so-tay'); await p.waitForTimeout(300);
+  ok(await p.locator('.bottom-nav a.active').innerText() === 'Của tôi', 'Sổ tay thuộc tab Của tôi');
+  // tab bar không che nội dung cuối trang
+  await p.goto(B + '#/van-trinh?ky=week'); await p.waitForTimeout(500);
+  await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(300);
+  const last = await p.evaluate(() => { const els = [...document.querySelectorAll('main *')].filter(e => e.offsetParent); const r = els[els.length - 1].getBoundingClientRect(); const nav = document.querySelector('.bottom-nav').getBoundingClientRect(); return [r.bottom, nav.top] });
+  ok(last[0] <= last[1] + 1, 'Cuối trang không bị tab bar che (' + last.map(Math.round) + ')');
+  ok(errs.length === 0, 'Không lỗi JS: ' + errs.join(' | '));
+  await b.close();
+})();

@@ -1,9 +1,9 @@
 import { read, uid, useStored, write } from '../lib/storage'
 import { getProfile } from '../profiles/profiles'
 
-export type EntryKind = 'tuvi' | 'bazi' | 'compat' | 'iching' | 'xam' | 'date' | 'note'
+export type EntryKind = 'tuvi' | 'bazi' | 'compat' | 'iching' | 'xam' | 'date' | 'note' | 'insight'
 export const KIND_LABEL: Record<EntryKind, string> = {
-  tuvi: 'Tử Vi', bazi: 'Bát Tự', compat: 'Tương hợp', iching: 'Kinh Dịch', xam: 'Xin xăm', date: 'Chọn ngày', note: 'Ghi chép',
+  tuvi: 'Tử Vi', bazi: 'Bát Tự', compat: 'Tương hợp', iching: 'Kinh Dịch', xam: 'Xin xăm', date: 'Chọn ngày', note: 'Ghi chép', insight: 'Vận trình',
 }
 
 export interface JournalEntry {

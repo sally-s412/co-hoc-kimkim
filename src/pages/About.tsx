@@ -11,6 +11,7 @@ import { BAZI_METHOD } from '../engines/bazi'
 import { TUVI_METHOD } from '../engines/tuviMethod'
 import { ICHING_METHOD } from '../engines/iching'
 import { ALMANAC_METHOD } from '../engines/almanac'
+import { INSIGHT_METHOD, RULESET_VERSION } from '../insight/engine'
 
 export function GlossaryPage() {
   const [q, setQ] = useState('')
@@ -69,6 +70,7 @@ export function AboutPage() {
           <MethodBox method={TUVI_METHOD} extra={TUVI_METHOD.conventions} />
           <MethodBox method={ICHING_METHOD} />
           <MethodBox method={ALMANAC_METHOD} />
+          <MethodBox method={INSIGHT_METHOD} extra={[`Quy tắc ${RULESET_VERSION}. Thông điệp ổn định trong cùng kỳ; đổi hồ sơ, múi giờ hoặc phiên bản thì tính lại.`]} />
         </div>
         <Disclosure title="Nội dung diễn giải">
           <p className="small">Lời diễn giải sao Tử Vi, nhật chủ, 64 quẻ, bộ 24 quẻ xăm (thơ lục bát) và bài đọc văn hoá do KimKim biên soạn mới. Không sao chép lời bình của sách hay ứng dụng khác. Mục "KimKim giải thích thêm" là nội dung soạn sẵn. Câu trả lời của KimKim AI luôn được gắn nhãn "Diễn giải AI", tách riêng khỏi dữ liệu tính toán và nội dung biên soạn.</p>

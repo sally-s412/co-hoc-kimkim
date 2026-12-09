@@ -55,7 +55,7 @@ export default function XamPage() {
     const topicLabel = XAM_TOPICS.find((t) => t.id === draw.topic)?.label ?? 'Chung'
     return (
       <>
-        <PageHead title={`Xăm số ${x.n} · ${x.title}`} eyebrow={`Xin xăm · ${topicLabel}`} back={{ to: '/kham-pha', label: 'Khám phá' }}>
+        <PageHead title={`Xăm số ${x.n} · ${x.title}`} eyebrow={`Xin xăm · ${topicLabel}`} back={{ to: '/gieo-que', label: 'Gieo quẻ' }}>
           {draw.question && <p>Điều bạn hỏi: <i>{draw.question}</i></p>}
         </PageHead>
         <div className="result-layout">
@@ -111,7 +111,7 @@ export default function XamPage() {
   if (stage === 'setup') {
     return (
       <>
-        <Stage scene="pond" title="Xin xăm KimKim" eyebrow="Ngẫm việc" back={{ to: '/kham-pha', label: 'Khám phá' }}>
+        <Stage scene="pond" title="Xin xăm KimKim" eyebrow="Ngẫm việc" back={{ to: '/gieo-que', label: 'Gieo quẻ' }}>
           <p>Một quẻ thơ nhỏ để nghĩ về điều đang bận lòng. Bộ xăm do KimKim sáng tác, không mô phỏng đền chùa nào.</p>
         </Stage>
         <div className="panel stack">

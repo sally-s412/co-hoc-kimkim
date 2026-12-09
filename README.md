@@ -1,13 +1,16 @@
 # KimKim Cổ Học
 
-Web app tiếng Việt (React + TypeScript + Vite): Tử Vi, Bát Tự, Tương hợp, Kinh Dịch, Xin xăm, Lịch âm, Chọn ngày, Sổ tay.
+Web app tiếng Việt (React + TypeScript + Vite): Lời tiên sinh & Vận trình ngày/tuần/tháng, Tử Vi, Bát Tự, Tương hợp, Kinh Dịch, Xin xăm, Lịch âm, Chọn ngày, Nhật ký. Giao diện sáng/tối.
+
+Tài liệu nâng cấp 12/2026: `docs/AUDIT.md`, `docs/DESIGN_DIRECTION.md`, `docs/IMPLEMENTATION_STATUS.md`, `docs/ASSET_BRIEF.md`, `docs/NEXT_SESSION.md`.
 Dữ liệu chỉ lưu trên thiết bị (localStorage). Không đăng nhập. Tính toán chạy trên trình duyệt; riêng KimKim AI đi qua một máy chủ nhỏ (`server/`) tới Google Gemini API.
 
 ## Chạy
 ```bash
 npm install
 npm run dev        # phát triển
-npx vitest run     # kiểm thử engine
+npx vitest run     # kiểm thử engine + Lời tiên sinh
+node scripts/e2e-smoke.cjs   # E2E (cần vite preview :4173 và Playwright)
 npm run build      # bản dựng tĩnh trong dist/
 npx vite preview   # xem bản dựng
 ```
@@ -48,6 +51,8 @@ Chạy thử cục bộ: `GEMINI_API_KEY=… node server/index.mjs` rồi `npm r
 
 ## Cấu trúc
 - `src/engines/` — tính toán xác định: `astro` (Meeus), `lunar` (âm lịch VN), `canchi`, `bazi`, `tuvi` (bọc iztro), `iching`, `almanac`, `compat`, `tz`. Kiểm thử: `engines.test.ts`.
+- `src/insight/` — Lời tiên sinh & Vận trình: kỳ ngày/tuần (Thứ Hai)/tháng theo múi giờ, thập thần lưu nhật/lưu nguyệt + quan hệ địa chi, nội dung biên tập theo quy tắc, cache theo hồ sơ/kỳ/múi giờ/inputHash/phiên bản. Không dùng AI.
+- `src/brand/` — Kim Kim tiên sinh (ảnh tạm cục bộ trong `src/brand/local/`, bị gitignore).
 - `src/content/` — nội dung diễn giải do KimKim biên soạn (64 quẻ, bộ 24 quẻ xăm, sao Tử Vi, thuật ngữ).
 - `src/profiles/`, `src/journal/`, `src/sharing/`, `src/design-system/`, `src/pages/`.
 
