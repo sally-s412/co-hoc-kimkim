@@ -7,7 +7,7 @@ Tài khoản giữ local-only · palette Neon Mystic · slogan giữ · Tử Vi 
 
 ## Còn mở cho Sally
 1. Duyệt palette Neon Mystic trên điện thoại thật.
-2. Có làm Mai Hoa Dịch Số không; có cần bộ 6 biểu cảm KimKim (ảnh hoặc minh hoạ) không.
+2. Có cần bộ 6 biểu cảm KimKim (ảnh hoặc minh hoạ) không. (Mai Hoa: đã làm.)
 3. Nếu sau này cần đồng bộ nhiều máy: chọn host DB + đăng nhập.
 
 ## Việc kỹ thuật kế tiếp (theo thứ tự)

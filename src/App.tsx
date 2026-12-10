@@ -15,6 +15,7 @@ const TuviPage = lazy(() => import('./pages/Tuvi'))
 import BaziPage from './pages/Bazi'
 import CompatPage from './pages/Compat'
 const ChiemTinhPage = lazy(() => import('./pages/ChiemTinh'))
+const MaiHoaPage = lazy(() => import('./pages/MaiHoa'))
 import { CalendarPage, ConvertPage } from './pages/Calendar'
 import ChonNgayPage from './pages/ChonNgay'
 import { JournalEntryPage, JournalPage } from './pages/Journal'
@@ -129,6 +130,7 @@ export default function App() {
             <Route path="/cua-toi" element={<CuaToiPage />} />
             <Route path="/kham-pha" element={<ExploreHub />} />
             <Route path="/kham-pha/kinh-dich" element={<IChingPage />} />
+            <Route path="/gieo-que/mai-hoa" element={<Suspense fallback={<div className="empty"><div className="spinner" style={{ margin: '0 auto' }} /></div>}><MaiHoaPage /></Suspense>} />
             <Route path="/kham-pha/kinh-dich/thu-vien" element={<HexagramLibrary />} />
             <Route path="/kham-pha/kinh-dich/thu-vien/:n" element={<HexagramLibrary />} />
             <Route path="/kham-pha/xin-xam" element={<XamPage />} />

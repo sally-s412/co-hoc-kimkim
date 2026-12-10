@@ -317,3 +317,22 @@ body { background-attachment: fixed; }
 .big3-glyph { font-size: 1.6rem; line-height: 1; color: var(--primary); font-family: 'Segoe UI Symbol', 'Apple Symbols', 'Noto Sans Symbols', 'DejaVu Sans', sans-serif; }
 .planet-glyph { width: 28px; text-align: center; font-size: 1.3rem; color: var(--primary); flex: none; font-family: 'Segoe UI Symbol', 'Apple Symbols', 'Noto Sans Symbols', 'DejaVu Sans', sans-serif; }
 .hl-neutral .hl-dot { background: var(--primary); }
+
+/* ——— Mai Hoa ——— */
+.mh-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mh-trio { gap: 6px; flex-wrap: nowrap; }
+.mh-trio figure { margin: 0; min-width: 0; text-align: center; }
+.mh-trio figcaption { font-size: 0.85rem; }
+.mh-td { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 8px; align-items: stretch; width: 100%; }
+.mh-td > div { display: grid; gap: 2px; justify-items: center; text-align: center; padding: 10px 8px; border-radius: 14px; background: var(--surface-2); min-width: 0; }
+.mh-td small { color: var(--text-3); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.mh-td b { font-size: 1.05rem; }
+.mh-td span { font-size: 0.85rem; color: var(--text-2); }
+.mh-td .mh-rel { align-content: center; padding: 10px 12px; }
+.mh-good { background: var(--good-tint) !important; color: var(--good); }
+.mh-care { background: var(--care-tint) !important; color: var(--care); }
+.mh-neutral { background: var(--primary-tint) !important; color: var(--primary); }
+.mh-td .mh-rel small { color: inherit; }
+.mh-steps { padding-left: 18px; margin: 8px 0; }
+.src-tag { max-width: 100%; white-space: normal; }
+.input-sm { width: auto; max-width: 52vw; min-height: 40px; padding: 6px 30px 6px 12px; font-size: 0.95rem; }

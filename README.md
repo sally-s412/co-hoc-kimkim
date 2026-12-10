@@ -61,6 +61,7 @@ Chạy thử cục bộ: `GEMINI_API_KEY=… node server/index.mjs` rồi `npm r
 - Bát Tự: năm theo Lập Xuân, tháng theo 12 tiết; thời điểm tiết tính theo Meeus ch.25 (sai số ~15 phút → cảnh báo ±30 phút). Không rõ giờ: 3 trụ, tuổi khởi vận dạng khoảng (không giả định 12:00). Chưa có Dụng thần/thần sát/lưu niên.
 - Tử Vi: iztro 2.6.5 (trường phái Toàn Thư), nhập ngày âm Việt Nam. Ngày âm VN không tồn tại trong lịch Trung Hoa → báo không hỗ trợ thay vì đoán. Giờ Tý muộn: an theo ngày âm VN kế tiếp; nếu iztro chuyển sang ngày khác (do lệch độ dài tháng Việt–Trung) thì từ chối. Chưa có lưu niên; đối chiếu Tử Vi hai người chưa hỗ trợ.
 - Chiêm tinh: zodiac nhiệt đới, nhà Placidus (Whole Sign khi |vĩ độ| ≥ 66°), 10 thiên thể, 5 góc chiếu chính. Không rõ giờ: không tính Cung Mọc/nhà. Đối chiếu ví dụ Meeus và thư viện độc lập.
+- Mai Hoa Dịch Số: số Tiên Thiên, khởi quẻ theo thời gian âm lịch hoặc hai con số; quẻ chủ/hỗ/biến, Thể/Dụng. Kiểm bằng hai ví dụ trong sách.
 - Kinh Dịch: lời giải do KimKim biên soạn; hào động chỉ có "ý nghĩa vị trí hào" chung, chưa có Thoán từ/Hào từ nguyên văn.
 - Chọn ngày: Hoàng/Hắc đạo, Thập nhị trực, Tam nương, Nguyệt kỵ, xung/hợp tuổi. Không có "tỷ lệ may mắn".
 

@@ -1,8 +1,8 @@
 # Kim Kim tiên sinh — Asset brief & trạng thái
 
 ## Trạng thái hiện tại: ẢNH THẬT (PO chọn, 10/12/2026)
-- Mascot dùng **ảnh KimKim cắt nền do Sally gửi** (`src/brand/kimkim.png`, 283×360, nền trong suốt, **không EXIF**). File này đã commit vào repo theo quyết định của PO.
-- `src/brand/kimkim-avatar.png`: bản vuông 340px tạo từ ảnh trên (căn đáy, mép trái làm mờ 90px để không bị cắt thẳng) — dùng cho avatar tròn.
+- Mascot dùng **ảnh mặt KimKim (chính diện, cười) do Sally gửi lần 2**: nền xanh gốc đã được tách thành trong suốt (tách theo màu + khử viền xanh), bỏ EXIF. `src/brand/kimkim.png` (240×352) commit theo quyết định của PO.
+- `src/brand/kimkim-avatar.png`: bản vuông 200px, cả đầu kể cả hai tai nằm gọn trong vòng tròn avatar.
 - `<Mascot mood="smile|think|wink">` (`src/brand/Mascot.tsx`) hiện dùng cùng một ảnh cho mọi mood; prop `mood` được giữ để sau này thay bằng bộ biểu cảm.
 - App icon (`public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon-64.png`): nền gradient tím #6A3DFF → hồng #FF3D8B + ảnh KimKim. `public/icon.svg` (con dấu cũ) đã xoá.
 - Các ảnh gốc khác trong bộ bàn giao (IMG_1829/1830/1836 — một ảnh **có EXIF GPS**) **không** được commit. Thư mục `src/brand/local/` đã bỏ.

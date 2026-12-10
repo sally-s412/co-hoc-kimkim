@@ -67,6 +67,12 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
   ok(await p.locator('.wheel').isVisible() && /Sư Tử/.test(await p.locator('.big3').innerText()), 'Chiêm tinh: vòng bản đồ sao, Mặt Trời Sư Tử (mẫu An)');
   await p.goto(B + '#/la-so/chiem-tinh?p=sample-chi'); await p.waitForTimeout(1200);
   ok(await p.getByText(/Chưa rõ giờ sinh: không tính Cung Mọc/).isVisible(), 'Chiêm tinh không rõ giờ: không tính Cung Mọc, có cảnh báo');
+  await p.goto(B + '#/gieo-que/mai-hoa'); await p.waitForTimeout(800);
+  await p.click('button:has-text("Hai con số")'); await p.fill('#mh-a', '11'); await p.fill('#mh-b', '6');
+  await p.click('button:has-text("Lập quẻ")'); await p.waitForTimeout(500);
+  ok(/Hỏa Thủy Vị Tế/.test(await p.locator('h1').innerText()) && await p.locator('.mh-td').isVisible(), 'Mai Hoa: 11 & 6 → Hỏa Thủy Vị Tế, có Thể/Dụng');
+  await p.reload(); await p.waitForTimeout(800);
+  ok(/Hỏa Thủy Vị Tế/.test(await p.locator('h1').innerText()), 'Mai Hoa: reload giữ nguyên quẻ (không lập lại)');
   ok(errs.length === 0, 'Không lỗi JS: ' + errs.join(' | '));
   await b.close();
 })();

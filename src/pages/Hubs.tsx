@@ -47,7 +47,7 @@ export function ExploreHub() {
 
 export function GieoQueHub() {
   const [journal] = useJournal()
-  const recent = journal.filter((e) => e.kind === 'iching' || e.kind === 'xam').slice(0, 5)
+  const recent = journal.filter((e) => e.kind === 'iching' || e.kind === 'xam' || e.kind === 'maihoa').slice(0, 5)
   return (
     <>
       <Stage scene="pond" title="Gieo quẻ" eyebrow="Ngẫm việc">
@@ -56,10 +56,7 @@ export function GieoQueHub() {
       <div className="stack">
         <Entry to="/kham-pha/kinh-dich" icon={<IcHexagram />} title="Kinh Dịch · ba đồng xu" desc="Sáu lần gieo từ hào dưới lên (6/7/8/9). Quẻ chủ, hào động, quẻ biến." />
         <Entry to="/kham-pha/xin-xam" icon={<IcCoin />} title="Xin xăm KimKim" desc="Chọn chủ đề, lắc ống xăm, đọc một quẻ thơ lục bát do KimKim sáng tác." />
-        <div className="entry" aria-disabled="true" style={{ opacity: 0.75 }}>
-          <span className="entry-ico"><IcHexagram /></span>
-          <span className="entry-main"><b>Mai Hoa Dịch Số</b><span>Chưa hỗ trợ — là phương pháp lập quẻ khác, cần bộ tính và phiên bản riêng.</span></span>
-        </div>
+        <Entry to="/gieo-que/mai-hoa" icon={<IcHexagram />} title="Mai Hoa Dịch Số" desc="Lập quẻ theo giờ phút bạn hỏi hoặc hai con số. Quẻ chủ – hỗ – biến, Thể và Dụng." />
       </div>
       <div className="group-title">Lịch sử gieo</div>
       {recent.length ? (

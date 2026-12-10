@@ -48,7 +48,7 @@ export default function CuaToiPage() {
           <div className="group">
             <label className="row">
               <span className="grow">Lời tiên sinh theo<small>Khi đổi, thông điệp được tính lại cho hồ sơ mới</small></span>
-              <select value={profile?.id} onChange={(e) => patch({ primaryProfileId: e.target.value })}>
+              <select className="input input-sm" value={profile?.id} onChange={(e) => patch({ primaryProfileId: e.target.value })}>
                 {own.map((p) => <option key={p.id} value={p.id}>{profileLabel(p)}</option>)}
               </select>
             </label>
@@ -66,7 +66,7 @@ export default function CuaToiPage() {
       <div className="group">
         <label className="row">
           <span className="grow">Giao diện</span>
-          <select value={s.theme} onChange={(e) => patch({ theme: e.target.value as ThemePref })}>
+          <select className="input input-sm" value={s.theme} onChange={(e) => patch({ theme: e.target.value as ThemePref })}>
             <option value="system">Theo hệ thống</option>
             <option value="light">Sáng</option>
             <option value="dark">Tối</option>
@@ -74,7 +74,7 @@ export default function CuaToiPage() {
         </label>
         <label className="row">
           <span className="grow">Múi giờ<small>Quyết định "hôm nay", tuần (bắt đầu Thứ Hai) và tháng. Thiết bị: {deviceTz}</small></span>
-          <select value={s.timeZone} onChange={(e) => patch({ timeZone: e.target.value })}>
+          <select className="input input-sm" value={s.timeZone} onChange={(e) => patch({ timeZone: e.target.value })}>
             {tzOptions.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
           </select>
         </label>
@@ -100,7 +100,7 @@ export default function CuaToiPage() {
           <span className="small">
             Kim Kim tiên sinh là chú chó KimKim thật — tai to dựng đứng, lông nâu vàng, nếp trán suy tư và cái nháy mắt hóm hỉnh.
             <br />
-            <b>Hình ảnh:</b> ảnh thật của KimKim (cắt nền). Bộ biểu cảm minh hoạ riêng có thể bổ sung sau.
+            <b>Hình ảnh:</b> ảnh thật của KimKim (tách nền). Bộ biểu cảm minh hoạ riêng có thể bổ sung sau.
           </span>
         </div>
       </div>
