@@ -4,7 +4,8 @@ import { EventEmitter, Readable } from 'node:stream'
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createSyncHandler, fileStore, memoryStore, redisRestStore } from './sync.mjs'
+import { createSyncHandler, fileStore, memoryStore, redisEnv, redisRestStore } from './sync.mjs'
+import { startRedis, hasRedis } from './redis-test-helper.mjs'
 
 const ORIGIN = 'https://kimkim-co-hoc.onrender.com'
 const ID = 'a'.repeat(32)
@@ -112,13 +113,59 @@ describe('Máy chủ đồng bộ', () => {
 
   it('kho Redis REST gửi đúng lệnh, có Bearer token', async () => {
     const calls = []
-    const fake = async (url, init) => { calls.push({ url, init }); const cmd = JSON.parse(init.body); return new Response(JSON.stringify({ result: cmd[0] === 'GET' ? null : 'OK' })) }
+    const fake = async (url, init) => { calls.push({ url, init }); return new Response(JSON.stringify({ result: [] })) }
     const s = redisRestStore('https://redis.example/', 'secret-token', fake)
     expect(await s.get(ID)).toBeNull()
-    await s.put(ID, { v: 1 })
     expect(calls[0].url).toBe('https://redis.example')
     expect(calls[0].init.headers.authorization).toBe('Bearer secret-token')
-    expect(JSON.parse(calls[1].init.body)).toEqual(['SET', `kimkim:sync:${ID}`, '{"v":1}'])
+    expect(JSON.parse(calls[0].init.body)).toEqual(['HGETALL', `kimkim:vault:${ID}`])
+  })
+
+  it('nhận biến môi trường Redis của Vercel/Upstash', () => {
+    expect(redisEnv({})).toBeNull()
+    expect(redisEnv({ KV_REST_API_URL: 'https://a', KV_REST_API_TOKEN: 't' })).toEqual({ url: 'https://a', token: 't' })
+    expect(redisEnv({ UPSTASH_REDIS_REST_URL: 'https://b', UPSTASH_REDIS_REST_TOKEN: 'u' })).toEqual({ url: 'https://b', token: 'u' })
+    expect(redisEnv({ SYNC_REDIS_REST_URL: 'https://c', SYNC_REDIS_REST_TOKEN: 'v', KV_REST_API_URL: 'https://a', KV_REST_API_TOKEN: 't' }).url).toBe('https://c')
+  })
+
+  it('cho phép gọi cùng tên miền (app và API chung địa chỉ), chặn trang khác', async () => {
+    const h = createSyncHandler({ env, store: memoryStore() })
+    const r1 = req({ method: 'PUT', body: blob(null), origin: 'https://kimkim-abc.vercel.app' })
+    r1.headers.host = 'kimkim-abc.vercel.app'
+    const same = res()
+    await h(r1, same)
+    expect(same.status).toBe(200)
+    const r2 = req({ origin: 'https://evil.example' })
+    r2.headers.host = 'kimkim-abc.vercel.app'
+    const other = res()
+    await h(r2, other)
+    expect(other.status).toBe(403)
+  })
+
+  it.skipIf(!hasRedis)('Redis thật: ghi nguyên khối theo phiên bản, 409, sai khoá, xoá', async () => {
+    const { fetchImpl, stop } = await startRedis()
+    try {
+      const h = createSyncHandler({ env, store: redisRestStore('http://redis.local', 'tok', fetchImpl) })
+      expect((await call(h, {})).status).toBe(404)
+      expect((await call(h, { method: 'PUT', body: blob(null) })).json).toEqual({ v: 1 })
+      const c = await call(h, { method: 'PUT', body: blob(null) })
+      expect(c.status).toBe(409)
+      expect(c.headers['x-sync-version']).toBe('1')
+      expect((await call(h, { method: 'PUT', body: blob(1, 'REVG') })).json).toEqual({ v: 2 })
+      expect((await call(h, {})).json).toMatchObject({ v: 2, data: 'REVG' })
+      expect((await call(h, { token: OTHER })).status).toBe(403)
+      expect((await call(h, { method: 'PUT', body: blob(2), token: OTHER })).status).toBe(403)
+      // 5 lần ghi đồng thời từ cùng phiên bản gốc → đúng 1 lần thành công
+      const rs = await Promise.all([1, 2, 3, 4, 5].map(() => call(h, { method: 'PUT', body: blob(2) })))
+      expect(rs.filter((r) => r.status === 200)).toHaveLength(1)
+      expect(rs.filter((r) => r.status === 409)).toHaveLength(4)
+      expect((await call(h, { method: 'DELETE', token: OTHER })).status).toBe(403)
+      expect((await call(h, { method: 'DELETE' })).json).toEqual({ deleted: true })
+      expect((await call(h, { method: 'DELETE' })).json).toEqual({ deleted: false })
+      expect((await call(h, {})).status).toBe(404)
+    } finally {
+      await stop()
+    }
   })
 
   it('không ghi log mã kho hay khoá kể cả khi kho lỗi', async () => {

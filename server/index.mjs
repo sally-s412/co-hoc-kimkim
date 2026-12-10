@@ -7,7 +7,7 @@ import { readFile, stat } from 'node:fs/promises'
 import { extname, join, normalize, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHandler } from './handler.mjs'
-import { createSyncHandler } from './sync.mjs'
+import { createSyncHandler, redisEnv } from './sync.mjs'
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const PORT = Number(process.env.PORT || 8787)
@@ -51,5 +51,5 @@ createServer(async (req, res) => {
   if (SERVE_STATIC) return serveStatic(req, res)
   res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('KimKim AI API')
 }).listen(PORT, () => {
-  console.log(`[kimkim-ai] listening on :${PORT} · provider ${process.env.GEMINI_API_KEY ? 'gemini configured' : 'gemini NOT configured'} · sync ${process.env.SYNC_REDIS_REST_URL ? 'redis' : process.env.SYNC_DIR ? 'file' : 'off'}`)
+  console.log(`[kimkim-ai] listening on :${PORT} · provider ${process.env.GEMINI_API_KEY ? 'gemini configured' : 'gemini NOT configured'} · sync ${redisEnv(process.env) ? 'redis' : process.env.SYNC_DIR ? 'file' : 'off'}`)
 })

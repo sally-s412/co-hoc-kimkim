@@ -6,7 +6,7 @@ Nhánh: `claude/new-session-0eev1a` (dựa trên `main@3bbdf76`). Đọc `docs/A
 Tài khoản giữ local-only · palette Neon Mystic · slogan giữ · Tử Vi Toàn Thư, Bát Tự đổi ngày 23:00, chiêm tinh Tropical/Placidus · mascot = ảnh KimKim cắt nền.
 
 ## Còn mở cho Sally
-1. **Bật đồng bộ trên máy chủ Render**: chọn kho — Upstash Redis (free, bền, cần tạo tài khoản Upstash và đặt `SYNC_REDIS_REST_URL`/`SYNC_REDIS_REST_TOKEN`) hoặc Render Persistent Disk (trả phí, đặt `SYNC_DIR`). Chưa bật thì giao diện báo "máy chủ chưa bật đồng bộ".
+1. **Triển khai Vercel** (đã chuẩn bị `vercel.json` + `api/`): import repo trên Vercel, đặt `GEMINI_API_KEY`, gắn Upstash Redis (tự đặt `KV_REST_API_*`) rồi Redeploy. Chưa gắn Redis thì giao diện báo "máy chủ chưa bật đồng bộ". (Nếu vẫn dùng Render: đặt `SYNC_REDIS_REST_URL`/`SYNC_REDIS_REST_TOKEN`.)
 2. Duyệt palette Neon Mystic trên điện thoại thật.
 3. Không làm: nhắc lịch/ngày giỗ, bộ biểu cảm KimKim (đã quyết).
 

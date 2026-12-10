@@ -4,7 +4,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { createLimiter } from './handler.mjs'
+import { createLimiter, originAllowed } from './handler.mjs'
 
 const ID_RE = /^[0-9a-f]{32}$/
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/
@@ -33,24 +33,69 @@ export function fileStore(dir) {
   }
 }
 
-/** Redis qua REST (định dạng Upstash: POST mảng lệnh, Bearer token). */
+// Ghi có kiểm tra phiên bản, chạy NGUYÊN KHỐI trong Redis (nhiều bản function có thể chạy song song).
+// ARGV: authHash, base ('' = chưa có kho), iv, data, updatedAt, ttl giây
+const CAS_PUT = `local cur = redis.call('HMGET', KEYS[1], 'v', 'authHash')
+local v, h = cur[1], cur[2]
+if v then
+  if h ~= ARGV[1] then return 'forbidden' end
+  if v ~= ARGV[2] then return 'conflict:' .. v end
+elseif ARGV[2] ~= '' then
+  return 'conflict:0'
+end
+local nv = (tonumber(v) or 0) + 1
+redis.call('HSET', KEYS[1], 'v', nv, 'iv', ARGV[3], 'data', ARGV[4], 'authHash', ARGV[1], 'updatedAt', ARGV[5])
+redis.call('EXPIRE', KEYS[1], tonumber(ARGV[6]))
+return 'ok:' .. nv`
+const CAS_DEL = `local h = redis.call('HGET', KEYS[1], 'authHash')
+if not h then return 'none' end
+if h ~= ARGV[1] then return 'forbidden' end
+redis.call('DEL', KEYS[1])
+return 'deleted'`
+/** Kho bị xoá nếu không được ghi trong ~400 ngày (cùng hạn với dấu xoá phía máy). */
+export const REDIS_TTL_SECONDS = 400 * 86400
+
+/** Redis qua REST (định dạng Upstash/Vercel KV: POST mảng lệnh, Bearer token). */
 export function redisRestStore(url, token, fetchImpl = globalThis.fetch) {
   const cmd = async (...args) => {
     const r = await fetchImpl(url.replace(/\/$/, ''), { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(args) })
     if (!r.ok) throw new Error(`redis ${r.status}`)
-    return (await r.json()).result
+    const j = await r.json()
+    if (j.error) throw new Error('redis error')
+    return j.result
   }
-  const k = (id) => `kimkim:sync:${id}`
+  const k = (id) => `kimkim:vault:${id}`
   return {
     kind: 'redis',
-    async get(id) { const v = await cmd('GET', k(id)); return v ? JSON.parse(v) : null },
-    async put(id, rec) { await cmd('SET', k(id), JSON.stringify(rec)) },
-    async del(id) { await cmd('DEL', k(id)) },
+    async get(id) {
+      const arr = await cmd('HGETALL', k(id))
+      if (!Array.isArray(arr) || arr.length === 0) return null
+      const o = {}
+      for (let i = 0; i < arr.length; i += 2) o[arr[i]] = arr[i + 1]
+      return { v: Number(o.v), iv: o.iv, data: o.data, authHash: o.authHash, updatedAt: Number(o.updatedAt) }
+    },
+    /** → { ok:true, v } | { ok:false, reason:'forbidden' } | { ok:false, reason:'conflict', current } */
+    async cas(id, base, rec) {
+      const r = String(await cmd('EVAL', CAS_PUT, '1', k(id), rec.authHash, base === null ? '' : String(base), rec.iv, rec.data, String(rec.updatedAt), String(REDIS_TTL_SECONDS)))
+      if (r.startsWith('ok:')) return { ok: true, v: Number(r.slice(3)) }
+      if (r === 'forbidden') return { ok: false, reason: 'forbidden' }
+      return { ok: false, reason: 'conflict', current: Number(r.slice(9)) || 0 }
+    },
+    /** → 'deleted' | 'none' | 'forbidden' */
+    async casDel(id, authHash) { return String(await cmd('EVAL', CAS_DEL, '1', k(id), authHash)) },
   }
 }
 
+/** Biến môi trường được nhận: SYNC_REDIS_REST_*, KV_REST_API_* (Vercel), UPSTASH_REDIS_REST_* (Upstash). */
+export function redisEnv(env) {
+  const pairs = [['SYNC_REDIS_REST_URL', 'SYNC_REDIS_REST_TOKEN'], ['KV_REST_API_URL', 'KV_REST_API_TOKEN'], ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN']]
+  for (const [u, t] of pairs) if (env[u] && env[t]) return { url: env[u], token: env[t] }
+  return null
+}
+
 export function storeFromEnv(env) {
-  if (env.SYNC_REDIS_REST_URL && env.SYNC_REDIS_REST_TOKEN) return redisRestStore(env.SYNC_REDIS_REST_URL, env.SYNC_REDIS_REST_TOKEN)
+  const r = redisEnv(env)
+  if (r) return redisRestStore(r.url, r.token)
   if (env.SYNC_DIR) return fileStore(env.SYNC_DIR)
   return null
 }
@@ -83,7 +128,7 @@ export function createSyncHandler({ env, store = storeFromEnv(env), now = () => 
 
   return async function handleSync(req, res) {
     const origin = req.headers.origin
-    const okOrigin = Boolean(origin && allowed.includes(origin))
+    const okOrigin = originAllowed(req, allowed)
     const cors = okOrigin ? { 'access-control-allow-origin': origin, vary: 'Origin', 'access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'GET, PUT, DELETE, OPTIONS', 'access-control-max-age': '600' } : {}
     const send = (status, body, extra = {}) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...cors, ...extra }); res.end(JSON.stringify(body)) }
     const fail = (status, code, message, extra) => send(status, { error: { code, message } }, extra)
@@ -121,6 +166,12 @@ export function createSyncHandler({ env, store = storeFromEnv(env), now = () => 
         if (typeof iv !== 'string' || iv.length !== 16 || !B64_RE.test(iv)) return fail(400, 'bad_request', 'IV không hợp lệ.')
         if (typeof data !== 'string' || !data || data.length > MAX_DATA_CHARS || !B64_RE.test(data)) return fail(400, 'bad_request', 'Dữ liệu không hợp lệ.')
         if (!(base === null || (Number.isInteger(base) && base >= 1))) return fail(400, 'bad_request', 'Phiên bản gốc không hợp lệ.')
+        if (store.cas) {
+          const r = await store.cas(id, base, { iv, data, authHash, updatedAt: now() })
+          if (r.ok) return send(200, { v: r.v })
+          if (r.reason === 'forbidden') return fail(403, 'forbidden', 'Khoá xác thực không khớp.')
+          return fail(409, 'conflict', 'Dữ liệu trên máy chủ đã thay đổi.', { 'x-sync-version': String(r.current) })
+        }
         return await withLock(id, async () => {
           const cur = await store.get(id)
           if (cur && !sameHash(cur.authHash, authHash)) return fail(403, 'forbidden', 'Khoá xác thực không khớp.')
@@ -132,6 +183,11 @@ export function createSyncHandler({ env, store = storeFromEnv(env), now = () => 
         })
       }
       if (req.method === 'DELETE') {
+        if (store.casDel) {
+          const r = await store.casDel(id, authHash)
+          if (r === 'forbidden') return fail(403, 'forbidden', 'Khoá xác thực không khớp.')
+          return send(200, { deleted: r === 'deleted' })
+        }
         return await withLock(id, async () => {
           const cur = await store.get(id)
           if (!cur) return send(200, { deleted: false })

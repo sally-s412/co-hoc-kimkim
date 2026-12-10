@@ -17,6 +17,14 @@ npx vite preview   # xem bản dựng
 `dist/` là site tĩnh, triển khai được lên bất kỳ host tĩnh nào (Netlify, Vercel, GitHub Pages, Cloudflare Pages).
 Đặt `VITE_APP_URL=https://…` khi build để nút "Chép liên kết app" và ảnh chia sẻ trỏ đúng địa chỉ công khai.
 
+## Triển khai lên Vercel (app + KimKim AI + đồng bộ, cùng một địa chỉ)
+- `vercel.json` build Vite ra `dist/`; thư mục `api/` là các Vercel Function dùng lại đúng `server/handler.mjs` và `server/sync.mjs` qua `server/vercel-adapter.mjs` (Request → Response chuẩn Web).
+- App và `/api` chung tên miền → **không cần** `VITE_KIMKIM_API` hay `KIMKIM_ALLOWED_ORIGINS` (máy chủ tự cho phép cùng tên miền, vẫn chặn trang khác).
+- Biến môi trường (Vercel › Project › Settings › Environment Variables): `GEMINI_API_KEY` (tự nhập, không dán vào chat/commit). Đồng bộ: gắn **Upstash Redis** trong Vercel › Storage/Marketplace → Vercel tự đặt `KV_REST_API_URL`/`KV_REST_API_TOKEN` (hoặc `UPSTASH_REDIS_REST_URL`/`_TOKEN`), máy chủ nhận cả hai. Đổi biến xong cần **Redeploy**.
+- Ghi đồng bộ dùng script Lua kiểm tra phiên bản nguyên khối trong Redis (an toàn khi nhiều bản function chạy song song). Kho không được ghi trong 400 ngày tự hết hạn.
+- Giới hạn tốc độ nằm trong bộ nhớ từng bản function → chỉ là lớp chặn mềm trên Vercel.
+- Thử trên máy giống Vercel: `npm run build && SYNC_DIR=/tmp/kk-sync node scripts/vercel-local.mjs` (cổng 4173) rồi chạy `scripts/e2e-*.cjs`.
+
 ## KimKim AI (tuỳ chọn) — Google Gemini API, Free Tier
 - `server/` — máy chủ Node không phụ thuộc (`node server/index.mjs`). `server/gemini.mjs` là adapter Gemini `generateContent` với function calling: chuyển khối trung lập (text / tool_use / tool_result) ⇄ `functionCall` / `functionResponse`, giữ nguyên `thoughtSignature` (bắt buộc với Gemini 3). Khoá gửi qua header `x-goog-api-key`, không bao giờ nằm trong URL, log hay frontend.
 - `shared/kimkim-ai.json` — hợp đồng công cụ (tên, JSON Schema, giới hạn) dùng chung cho trình duyệt và máy chủ.
@@ -44,7 +52,7 @@ npx vite preview   # xem bản dựng
 
 | Biến | Ghi chú |
 |---|---|
-| `SYNC_REDIS_REST_URL` + `SYNC_REDIS_REST_TOKEN` | Redis qua REST (định dạng Upstash). Khuyên dùng trên Render free (ổ đĩa không bền). |
+| `SYNC_REDIS_REST_URL` + `SYNC_REDIS_REST_TOKEN` (hoặc `KV_REST_API_URL` + `KV_REST_API_TOKEN`, `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`) | Redis qua REST (Upstash). Bắt buộc trên Vercel; khuyên dùng trên Render free (ổ đĩa không bền). |
 | `SYNC_DIR` | Thư mục lưu tệp — chỉ dùng khi có ổ đĩa bền (Render Persistent Disk) hoặc chạy cục bộ. |
 | `SYNC_RATE_PER_10MIN` / `SYNC_RATE_PER_DAY` | mặc định 120 / 3000 yêu cầu mỗi IP |
 

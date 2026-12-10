@@ -49,7 +49,7 @@ Mascot là ảnh KimKim cắt nền do PO chọn, đã có trong repo (xem `docs
 |---|---|
 | `npx tsc -b` | 0 lỗi |
 | `npm run lint` | 0 lỗi (còn cảnh báo cũ fast-refresh/memo ở file có sẵn) |
-| `npx vitest run` | **12 file, 180 test pass** (113 cũ + 20 Lời tiên sinh + 11 chiêm tinh + 8 Mai Hoa + 9 transit + 9 đồng bộ máy + 10 máy chủ đồng bộ) |
+| `npx vitest run` | **12 file, 184 test pass** (113 cũ + 20 Lời tiên sinh + 11 chiêm tinh + 8 Mai Hoa + 9 transit + 9 đồng bộ máy + 13 máy chủ đồng bộ, gồm chạy Redis thật + 1 nguồn gọi cùng tên miền) |
 | `npx vite build` | OK (bundle chính ~1.03 MB, chưa tách chunk) |
 | `node scripts/e2e-smoke.cjs` (Chromium, 390px) | **23/23 pass** (thêm 3 ca vận hạn chiêm tinh; 2 ca Mai Hoa: hai số 11 & 6 → Hỏa Thủy Vị Tế; reload giữ quẻ; 2 ca chiêm tinh: Mặt Trời Sư Tử của hồ sơ mẫu; không rõ giờ → không có Cung Mọc): chào theo tên; reload giữ nguyên thông điệp & cache; sửa giờ sinh → bản mới + giữ bản cũ; căn cứ nêu phiên bản; lưu nhật ký; tuần bắt đầu Thứ Hai; chạm ngày trong tuần → kỳ ngày; Back giữ kỳ; kỳ sau; chọn Tối; chạm cung Tử Vi mở sheet; Esc đóng; tab đúng cho Kinh Dịch/Sổ tay; tab bar không che cuối trang; không lỗi JS |
 | Quét responsive 18 route × 360/430/1280 dark + 390 light (palette v2) | 72 ảnh, không tràn ngang, không lỗi console |
@@ -65,6 +65,8 @@ Kiểm chiêm tinh (`src/engines/western.test.ts`): Mặt Trời 13/10/1992 kh�
 
 ## Files thay đổi
 Đợt 4 (transit + đồng bộ): mới `src/engines/transit{,.test}.ts`, `src/content/transit.ts`, `src/pages/TransitPanel.tsx`, `src/sync/{crypto,merge,sync,SyncPanel,sync.test}.ts(x)`, `server/sync{,.test}.mjs`, `scripts/e2e-sync.cjs`; sửa `storage.ts` (onWrite, bia mộ), `profiles.ts`/`journal.ts`/`settings.ts` (updatedAt, bia mộ), `ChiemTinh.tsx`, `VanTrinh.tsx`, `CuaToi.tsx`, `About.tsx`, `App.tsx`, `server/index.mjs`; **`sw.js` v5 không còn lưu đệm `/api/`** (lỗi cũ: kiểm tra KimKim AI và đồng bộ có thể nhận phản hồi cũ).
+
+Đợt 5 (Vercel): mới `vercel.json`, `api/kimkim/{health,chat}.js`, `api/sync/health.js`, `api/sync/vault/[id].js`, `server/vercel-adapter.mjs`, `server/redis-test-helper.mjs`, `scripts/vercel-local.mjs`; `server/sync.mjs` dùng Redis hash + Lua ghi nguyên khối (CAS), nhận `KV_REST_API_*`/`UPSTASH_REDIS_REST_*`; `server/handler.mjs` thêm `originAllowed` (cùng tên miền); `src/ai/client.ts` không còn tắt AI khi thiếu `VITE_KIMKIM_API` (gọi cùng tên miền). E2E smoke 23/23 và đồng bộ 10/10 đã chạy qua `vercel-local` (cả kho tệp lẫn Redis thật).
 
 Đợt 3 (Mai Hoa + mascot mới): mới `src/engines/maihoa{,.test}.ts`, `src/content/maihoa.ts`, `src/pages/MaiHoa.tsx`; thay `src/brand/kimkim{,-avatar}.png` và `public/*.png` bằng ảnh mặt KimKim mới (tách nền xanh, bỏ EXIF); `sw.js` cache v4; Sổ tay có loại "Mai Hoa"; ô chọn ở Của tôi theo theme.
 
