@@ -1,4 +1,4 @@
-/** Cài đặt cá nhân (chỉ trên thiết bị): giao diện, múi giờ, hồ sơ chính. */
+/** Cài đặt cá nhân: giao diện (riêng từng máy), múi giờ và hồ sơ chính (đồng bộ nếu bật). */
 import { useEffect } from 'react'
 import { read, useStored, write } from './storage'
 
@@ -9,6 +9,8 @@ export interface Settings {
   timeZone: string
   /** hồ sơ dùng cho Lời tiên sinh; trống = hồ sơ đầu tiên của bạn */
   primaryProfileId?: string
+  /** lần đổi cuối (đồng bộ múi giờ & hồ sơ chính giữa các máy) */
+  updatedAt?: number
 }
 
 export const DEFAULT_TZ = 'Asia/Ho_Chi_Minh'
@@ -18,10 +20,10 @@ const KEY = 'settings'
 export const useSettings = () => {
   const [s, set] = useStored<Settings>(KEY, DEFAULT_SETTINGS)
   const merged = { ...DEFAULT_SETTINGS, ...s }
-  return [merged, (patch: Partial<Settings>) => set({ ...merged, ...patch })] as const
+  return [merged, (patch: Partial<Settings>) => set({ ...merged, ...patch, updatedAt: Date.now() })] as const
 }
 export const getSettings = (): Settings => ({ ...DEFAULT_SETTINGS, ...read<Settings>(KEY, DEFAULT_SETTINGS) })
-export const patchSettings = (patch: Partial<Settings>) => write(KEY, { ...getSettings(), ...patch })
+export const patchSettings = (patch: Partial<Settings>) => write(KEY, { ...getSettings(), ...patch, updatedAt: Date.now() })
 
 export const TZ_OPTIONS = [
   { id: 'Asia/Ho_Chi_Minh', label: 'Việt Nam (UTC+7)' },

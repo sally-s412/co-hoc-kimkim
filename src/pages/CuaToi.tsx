@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { SyncPanel } from '../sync/SyncPanel'
 import { Link } from 'react-router-dom'
 import { Mascot } from '../brand/Mascot'
 import { mascotPortrait } from '../brand/mascotAssets'
@@ -62,6 +63,9 @@ export default function CuaToiPage() {
         <Link className="row" to="/so-tay"><IcBook /><span className="grow">Nhật ký chiêm nghiệm<small>{journal.length} mục đã lưu · lá số, quẻ, vận trình, ghi chú</small></span><IcNext width={18} /></Link>
       </div>
 
+      <div className="group-title">Đồng bộ</div>
+      <SyncPanel />
+
       <div className="group-title">Giao diện & thời gian</div>
       <div className="group">
         <label className="row">
@@ -85,7 +89,7 @@ export default function CuaToiPage() {
         <div className="row" style={{ cursor: 'default' }}>
           <IcInfo />
           <span className="grow">
-            Không có tài khoản, không có máy chủ lưu hồ sơ. Hồ sơ, nhật ký và lời nhắn chỉ nằm trong trình duyệt này.
+            Không có tài khoản. Hồ sơ, nhật ký và lời nhắn nằm trong trình duyệt này; chỉ khi bạn bật Đồng bộ, chúng mới được gửi đi — và được mã hoá trên máy trước khi gửi, máy chủ không đọc được.
             <small>Chia sẻ mặc định ẩn giờ/ngày/nơi sinh. KimKim AI (nếu bật) chỉ nhận hồ sơ bạn cho phép.</small>
           </span>
         </div>

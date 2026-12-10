@@ -1,6 +1,9 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Disclosure, MethodBox, Notice, SourceTag, Stage, useToast } from '../design-system/ui'
+import { Disclosure, MethodBox, Notice, Segmented, SourceTag, Stage, useToast } from '../design-system/ui'
+import { TransitFull } from './TransitPanel'
+import { useSettings } from '../lib/settings'
+import { localToday, parseYmd, ymdKey } from '../insight/period'
 import { IcSave } from '../design-system/icons'
 import { ProfileGate, ProfilePill } from './Profiles'
 import { getProfile, profileLabel, resolveProfile } from '../profiles/profiles'
@@ -95,6 +98,14 @@ export default function ChiemTinhPage() {
   const [sp, setSp] = useSearchParams()
   const profile = getProfile(sp.get('p'))
   const toast = useToast()
+  const [settings] = useSettings()
+  const view = sp.get('xem') === 'van-han' ? 'van-han' : 'goc'
+  const tDate = parseYmd(sp.get('ngay') ?? '') ?? localToday(settings.timeZone)
+  const setQ = (patch: Record<string, string | null>) => {
+    const next = new URLSearchParams(sp)
+    Object.entries(patch).forEach(([k, v]) => (v === null ? next.delete(k) : next.set(k, v)))
+    setSp(next, { replace: true })
+  }
   const r = profile ? resolveProfile(profile) : null
   const chart = useMemo(() => {
     if (!profile || !r?.ok) return null
@@ -113,8 +124,25 @@ export default function ChiemTinhPage() {
     </Stage>
   )
   if (!profile) return <>{stage}<ProfileGate module="bản đồ sao" returnTo={RETURN} needTime="optional" onPick={(id) => setSp({ p: id })} /></>
-  const pill = <ProfilePill profile={profile} onChange={(id) => setSp({ p: id })} returnTo={RETURN} />
+  const pill = (
+    <>
+      <ProfilePill profile={profile} onChange={(id) => setQ({ p: id })} returnTo={RETURN} />
+      <Segmented label="Xem" value={view} options={[{ id: 'goc', label: 'Bản đồ gốc' }, { id: 'van-han', label: 'Vận hạn theo ngày' }]} onChange={(v) => setQ({ xem: v === 'goc' ? null : v })} />
+    </>
+  )
   if (!chart) return <>{stage}<div className="stack">{pill}<Notice tone="son">{r?.error ?? 'Không tính được.'}</Notice></div></>
+
+  if (view === 'van-han') {
+    return (
+      <>
+        {stage}
+        <div className="layers">
+          {pill}
+          <TransitFull profile={profile} date={tDate} timeZone={settings.timeZone} onDate={(d) => setQ({ ngay: d ? ymdKey(d) : null })} />
+        </div>
+      </>
+    )
+  }
 
   const sun = chart.bodies[0]
   const moon = chart.bodies[1]

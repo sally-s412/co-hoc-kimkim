@@ -85,7 +85,7 @@ export default function IChingPage() {
         </Stage>
         <div className="panel stack">
           <div className="field">
-            <label htmlFor="q">Câu hỏi của bạn <span className="muted small">(không bắt buộc, chỉ lưu trên máy)</span></label>
+            <label htmlFor="q">Câu hỏi của bạn <span className="muted small">(không bắt buộc, lưu trên máy bạn)</span></label>
             <textarea id="q" className="input" maxLength={200} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Ví dụ: Mình nên nhìn việc đổi chỗ làm thế nào?" />
             <span className="hint">Câu hỏi mở ("nên nhìn thế nào", "cần lưu ý gì") thường hợp hơn câu hỏi có/không.</span>
           </div>

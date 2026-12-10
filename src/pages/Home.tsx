@@ -86,7 +86,7 @@ export default function Home() {
                 <p className="word-msg">“{genericDay(today).message}”</p>
               </div>
               <div className="word-body">
-              <p className="small muted">Ngày sinh chỉ lưu trên máy bạn. Không cần tài khoản. Không rõ giờ sinh vẫn tạo được — phần cần giờ sẽ được để ngỏ.</p>
+              <p className="small muted">Ngày sinh lưu trên máy bạn, không cần tài khoản. Không rõ giờ sinh vẫn tạo được — phần cần giờ sẽ được để ngỏ.</p>
               <div className="btn-row">
                 <Link className="btn btn-primary" to="/la-so/ho-so/moi?next=%2F">Tạo hồ sơ của tôi</Link>
                 <Link className="btn btn-ghost" to="/?mau=1">Xem thử với hồ sơ mẫu</Link>

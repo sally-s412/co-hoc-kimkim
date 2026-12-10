@@ -49,7 +49,7 @@ export default function MaiHoaPage() {
         </Stage>
         <div className="panel stack">
           <div className="field">
-            <label htmlFor="mq">Câu hỏi của bạn <span className="muted small">(không bắt buộc, chỉ lưu trên máy)</span></label>
+            <label htmlFor="mq">Câu hỏi của bạn <span className="muted small">(không bắt buộc, lưu trên máy bạn)</span></label>
             <textarea id="mq" className="input" maxLength={200} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Ví dụ: Cuộc hẹn tuần sau nên chuẩn bị gì?" />
             <span className="hint">Mai Hoa hợp với câu hỏi về một việc cụ thể, đang diễn ra.</span>
           </div>

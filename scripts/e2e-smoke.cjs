@@ -67,6 +67,12 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
   ok(await p.locator('.wheel').isVisible() && /Sư Tử/.test(await p.locator('.big3').innerText()), 'Chiêm tinh: vòng bản đồ sao, Mặt Trời Sư Tử (mẫu An)');
   await p.goto(B + '#/la-so/chiem-tinh?p=sample-chi'); await p.waitForTimeout(1200);
   ok(await p.getByText(/Chưa rõ giờ sinh: không tính Cung Mọc/).isVisible(), 'Chiêm tinh không rõ giờ: không tính Cung Mọc, có cảnh báo');
+  await p.goto(B + '#/la-so/chiem-tinh?p=sample-an&xem=van-han&ngay=2026-12-10'); await p.waitForTimeout(1500);
+  ok(/Vận hạn chiêm tinh/.test(await p.locator('.word-hero-astro').innerText()) && await p.getByText(/Mặt Trăng ở Ma Kết/).count() > 0, 'Vận hạn chiêm tinh 10/12/2026: Mặt Trăng ở Ma Kết, có lời đọc');
+  await p.click('button[aria-label="Ngày sau"]'); await p.waitForTimeout(800);
+  ok(p.url().includes('ngay=2026-12-11'), 'Vận hạn: chuyển sang ngày sau, giữ trong URL');
+  await p.goto(B + '#/van-trinh?p=sample-an&ky=day&ngay=2026-12-10'); await p.waitForTimeout(1500);
+  ok(await p.getByText(/Chiêm tinh 10\/12|Chiêm tinh T5 10\/12|Chiêm tinh hôm nay/).count() > 0, 'Vận trình › Ngày có thẻ Chiêm tinh riêng');
   await p.goto(B + '#/gieo-que/mai-hoa'); await p.waitForTimeout(800);
   await p.click('button:has-text("Hai con số")'); await p.fill('#mh-a', '11'); await p.fill('#mh-b', '6');
   await p.click('button:has-text("Lập quẻ")'); await p.waitForTimeout(500);

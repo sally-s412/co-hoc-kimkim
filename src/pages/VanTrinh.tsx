@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Mascot } from '../brand/Mascot'
 import { IcBack, IcNext } from '../design-system/icons'
@@ -16,6 +16,8 @@ import { jdFromDate } from '../engines/astro'
 import { dayBranch } from '../engines/canchi'
 import type { Period } from '../insight/types'
 import { useAssistantScreen } from '../ai/assistant'
+
+const TransitCard = lazy(() => import('./TransitPanel').then((m) => ({ default: m.TransitCard })))
 
 const PERIODS: { id: Period; label: string }[] = [
   { id: 'day', label: 'Ngày' },
@@ -135,6 +137,7 @@ export default function VanTrinhPage() {
               </section>
             )}
             {period === 'week' && insight.highlights.length === 0 && <p className="small muted">Tuần này không có ngày hợp/xung đáng kể với nhật chi của bạn.</p>}
+            {period === 'day' && <Suspense fallback={null}><TransitCard profile={profile} date={anchor} timeZone={s.timeZone} /></Suspense>}
             <ThemesList insight={insight} />
             {period === 'day' && compareYmd(anchor, addDays(today, 0)) !== 0 && <p className="small muted">Bạn đang xem một ngày khác hôm nay.</p>}
           </div>

@@ -113,7 +113,7 @@ export function WordCard({ insight, profile, kicker, compact }: { insight: Insig
           {noting ? (
             <div className="stack-sm">
               <label className="field">
-                <span className="small muted">Ghi chú chiêm nghiệm (chỉ lưu trên máy bạn)</span>
+                <span className="small muted">Ghi chú chiêm nghiệm (lưu trên máy bạn)</span>
                 <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Hôm nay mình nhận ra…" />
               </label>
               <div className="btn-row">

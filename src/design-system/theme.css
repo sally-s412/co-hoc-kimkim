@@ -336,3 +336,16 @@ body { background-attachment: fixed; }
 .mh-steps { padding-left: 18px; margin: 8px 0; }
 .src-tag { max-width: 100%; white-space: normal; }
 .input-sm { width: auto; max-width: 52vw; min-height: 40px; padding: 6px 30px 6px 12px; font-size: 0.95rem; }
+
+/* ——— Vận hạn chiêm tinh ——— */
+.word-hero-astro { background: linear-gradient(135deg, #1b1760, #3d22b8 55%, #6a1fb0); }
+.word-hero-astro::after { background: radial-gradient(circle, rgba(120, 190, 255, 0.45), transparent 65%); }
+
+/* ——— Đồng bộ ——— */
+.sync-body { display: grid; gap: 12px; padding: 4px 16px 16px; }
+.sync-code { display: block; text-align: center; white-space: nowrap; overflow-x: auto; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: clamp(0.78rem, 3.7vw, 1.05rem); font-weight: 700; letter-spacing: 0.02em; padding: 12px 8px; border-radius: 12px; background: var(--surface-2); color: var(--text); word-break: break-all; user-select: all; }
+.sync-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; background: var(--good); flex: none; }
+.sync-dot.syncing { background: var(--primary); animation: pulse 1s infinite alternate; }
+.sync-dot.error { background: var(--care); }
+@keyframes pulse { to { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .sync-dot.syncing { animation: none; } }

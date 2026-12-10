@@ -1,4 +1,4 @@
-import { read, uid, useStored, write } from '../lib/storage'
+import { markDeleted, read, uid, useStored, write } from '../lib/storage'
 import { lunarToSolar, solarToLunar } from '../engines/lunar'
 import { computeBazi, type BaziResult } from '../engines/bazi'
 import { placeById } from '../engines/tz'
@@ -59,6 +59,7 @@ export function deleteProfile(id: string) {
     KEY,
     read<Profile[]>(KEY, []).filter((x) => x.id !== id),
   )
+  markDeleted(id)
 }
 
 export interface Resolved {

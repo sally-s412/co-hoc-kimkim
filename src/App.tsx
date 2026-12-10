@@ -8,6 +8,7 @@ import { ExploreHub, GieoQueHub, LasoHub, LichHub } from './pages/Hubs'
 import VanTrinhPage from './pages/VanTrinh'
 import CuaToiPage from './pages/CuaToi'
 import { useApplyTheme } from './lib/settings'
+import { useSyncEngine } from './sync/sync'
 import IChingPage, { HexagramLibrary } from './pages/IChing'
 import XamPage from './pages/Xam'
 import { ProfileEditor, ProfileList } from './pages/Profiles'
@@ -56,6 +57,7 @@ function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const ai = useAssistant()
   useApplyTheme()
+  useSyncEngine()
   const tab = tabOf(pathname)
   const wide = /^\/(la-so\/(tu-vi|bat-tu|tuong-hop|chiem-tinh)|lich$|lich\/chon-ngay|kham-pha\/kinh-dich\/thu-vien)/.test(pathname) || pathname === '/' || pathname.startsWith('/van-trinh')
   const panelOpen = ai.open && ai.isDesktop && pathname !== '/kimkim'

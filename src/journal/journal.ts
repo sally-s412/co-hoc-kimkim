@@ -1,4 +1,4 @@
-import { read, uid, useStored, write } from '../lib/storage'
+import { markDeleted, read, uid, useStored, write } from '../lib/storage'
 import { getProfile } from '../profiles/profiles'
 
 export type EntryKind = 'tuvi' | 'bazi' | 'compat' | 'iching' | 'xam' | 'date' | 'note' | 'insight' | 'maihoa'
@@ -12,6 +12,8 @@ export interface JournalEntry {
   title: string
   subtitle?: string
   createdAt: number
+  /** lần sửa cuối (đồng bộ dùng để chọn bản mới hơn) */
+  updatedAt?: number
   /** liên kết tới trang xem lại */
   link?: string
   profileRefs?: { id: string; revision: number }[]
@@ -23,15 +25,17 @@ const KEY = 'journal'
 export const useJournal = () => useStored<JournalEntry[]>(KEY, [])
 
 export function addEntry(e: Omit<JournalEntry, 'id' | 'createdAt'>): JournalEntry {
-  const entry: JournalEntry = { ...e, id: uid(), createdAt: Date.now() }
+  const now = Date.now()
+  const entry: JournalEntry = { ...e, id: uid(), createdAt: now, updatedAt: now }
   write(KEY, [entry, ...read<JournalEntry[]>(KEY, [])])
   return entry
 }
 export function updateEntry(id: string, patch: Partial<JournalEntry>) {
-  write(KEY, read<JournalEntry[]>(KEY, []).map((x) => (x.id === id ? { ...x, ...patch } : x)))
+  write(KEY, read<JournalEntry[]>(KEY, []).map((x) => (x.id === id ? { ...x, ...patch, updatedAt: Date.now() } : x)))
 }
 export function removeEntry(id: string) {
   write(KEY, read<JournalEntry[]>(KEY, []).filter((x) => x.id !== id))
+  markDeleted(id)
 }
 
 /** Kết quả có còn khớp hồ sơ không? (hồ sơ đã sửa/xoá → lỗi thời) */

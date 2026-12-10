@@ -107,7 +107,7 @@ export interface WesternChart {
   warnings: string[]
 }
 
-function eclipticLon(body: A.Body, t: A.AstroTime): number {
+export function eclipticLon(body: A.Body, t: A.AstroTime): number {
   if (body === A.Body.Sun) return A.SunPosition(t).elon
   const v = A.GeoVector(body, t, true)
   const r = A.RotateVector(A.Rotation_EQJ_ECT(t), v)

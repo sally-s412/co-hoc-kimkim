@@ -37,6 +37,20 @@ npx vite preview   # xem bản dựng
 | `KIMKIM_ALLOWED_ORIGINS` | trang chính + localhost | danh sách nguồn được gọi API |
 | `SERVE_STATIC` | — | `1` để phục vụ luôn `dist/` |
 
+## Đồng bộ nhiều máy (tuỳ chọn) — mã hoá đầu-cuối, không tài khoản
+- Người dùng bật ở **Của tôi › Đồng bộ**: máy tạo **mã đồng bộ** 24 ký tự (120 bit). HKDF-SHA256 dẫn xuất mã kho, khoá xác thực và khoá AES-256-GCM; dữ liệu (hồ sơ, Sổ tay, múi giờ, hồ sơ chính, danh sách đã xoá) được mã hoá **trên máy** rồi mới gửi. Máy chủ chỉ lưu `{phiên bản, iv, dữ liệu mã hoá, SHA-256(khoá xác thực)}` — không giải mã được.
+- Gộp theo bản ghi (bản sửa sau thắng), "bia mộ" để thứ đã xoá không hồi sinh, kiểm tra phiên bản (409) khi hai máy ghi cùng lúc. Tự đồng bộ khi mở app, khi quay lại tab và ~3 giây sau mỗi thay đổi.
+- Máy chủ: `server/sync.mjs` (không phụ thuộc thư viện), API `/api/sync/health`, `/api/sync/vault/:id` (GET/PUT/DELETE, Bearer). Bật bằng MỘT trong hai cách:
+
+| Biến | Ghi chú |
+|---|---|
+| `SYNC_REDIS_REST_URL` + `SYNC_REDIS_REST_TOKEN` | Redis qua REST (định dạng Upstash). Khuyên dùng trên Render free (ổ đĩa không bền). |
+| `SYNC_DIR` | Thư mục lưu tệp — chỉ dùng khi có ổ đĩa bền (Render Persistent Disk) hoặc chạy cục bộ. |
+| `SYNC_RATE_PER_10MIN` / `SYNC_RATE_PER_DAY` | mặc định 120 / 3000 yêu cầu mỗi IP |
+
+Không đặt biến nào → đồng bộ tắt, giao diện báo "máy chủ chưa bật đồng bộ". Frontend dùng cùng `VITE_KIMKIM_API` với KimKim AI (hoặc cùng nguồn khi `SERVE_STATIC=1`).
+Kiểm thử hai thiết bị: `SYNC_DIR=/tmp/kk-sync node server/index.mjs` + `npx vite preview` rồi `node scripts/e2e-sync.cjs`.
+
 Hạn mức Free Tier thật (RPM/TPM/RPD) xem trong Google AI Studio; áp theo dự án, RPD đặt lại lúc nửa đêm giờ Thái Bình Dương.
 Kiểm tra kết nối & function calling (tối đa 1 lần gọi Gemini / 10 phút): `GET /api/kimkim/health?probe=1`.
 
@@ -61,6 +75,7 @@ Chạy thử cục bộ: `GEMINI_API_KEY=… node server/index.mjs` rồi `npm r
 - Bát Tự: năm theo Lập Xuân, tháng theo 12 tiết; thời điểm tiết tính theo Meeus ch.25 (sai số ~15 phút → cảnh báo ±30 phút). Không rõ giờ: 3 trụ, tuổi khởi vận dạng khoảng (không giả định 12:00). Chưa có Dụng thần/thần sát/lưu niên.
 - Tử Vi: iztro 2.6.5 (trường phái Toàn Thư), nhập ngày âm Việt Nam. Ngày âm VN không tồn tại trong lịch Trung Hoa → báo không hỗ trợ thay vì đoán. Giờ Tý muộn: an theo ngày âm VN kế tiếp; nếu iztro chuyển sang ngày khác (do lệch độ dài tháng Việt–Trung) thì từ chối. Chưa có lưu niên; đối chiếu Tử Vi hai người chưa hỗ trợ.
 - Chiêm tinh: zodiac nhiệt đới, nhà Placidus (Whole Sign khi |vĩ độ| ≥ 66°), 10 thiên thể, 5 góc chiếu chính. Không rõ giờ: không tính Cung Mọc/nhà. Đối chiếu ví dụ Meeus và thư viện độc lập.
+- Vận hạn chiêm tinh theo ngày: transit thật (astronomy-engine) so với bản đồ gốc; ngày theo múi giờ chọn, vị trí lúc 12:00; góc chiếu chính xác trong ngày hoặc orb 2°/1.5°; Mặt Trăng (cung, nhà, pha, giờ đổi cung). Tách nguồn với Lời tiên sinh (Bát Tự).
 - Mai Hoa Dịch Số: số Tiên Thiên, khởi quẻ theo thời gian âm lịch hoặc hai con số; quẻ chủ/hỗ/biến, Thể/Dụng. Kiểm bằng hai ví dụ trong sách.
 - Kinh Dịch: lời giải do KimKim biên soạn; hào động chỉ có "ý nghĩa vị trí hào" chung, chưa có Thoán từ/Hào từ nguyên văn.
 - Chọn ngày: Hoàng/Hắc đạo, Thập nhị trực, Tam nương, Nguyệt kỵ, xung/hợp tuổi. Không có "tỷ lệ may mắn".
