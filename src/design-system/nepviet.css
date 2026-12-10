@@ -10,7 +10,7 @@
   --ink-line: #3a3029;
   --aside-w: 420px;
 }
-body { background: var(--paper) radial-gradient(ellipse at 20% -10%, #f8efdf 0, transparent 60%) no-repeat; }
+body { background: var(--paper) none; }
 
 /* ——— Shell: thanh bên nhẹ hơn, nhường chỗ cho nội dung ——— */
 @media (min-width: 960px) {
@@ -48,7 +48,7 @@ body { background: var(--paper) radial-gradient(ellipse at 20% -10%, #f8efdf 0, 
 .home-hero-art svg { width: 100%; height: 100%; }
 .day-slip {
   position: relative; margin: -46px 14px 0; padding: 16px 18px 12px; background: var(--do);
-  border: 1px solid #d9c7a4; border-radius: 4px 14px 4px 14px; box-shadow: 0 1px 0 #fff inset, 0 14px 30px rgba(58, 48, 41, 0.14);
+  border: 1px solid var(--hairline); border-radius: 4px 14px 4px 14px; box-shadow: 0 14px 30px rgba(21, 36, 61, 0.14);
   display: flex; flex-direction: column; gap: 8px;
 }
 .day-slip::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--son); border-radius: 4px 0 0 4px; }
@@ -80,7 +80,7 @@ body { background: var(--paper) radial-gradient(ellipse at 20% -10%, #f8efdf 0, 
   display: grid; grid-template-columns: 112px 1fr; min-height: 112px; text-decoration: none; color: var(--ink);
   border-radius: 14px; overflow: hidden; background: var(--card); border: 1px solid var(--line); transition: transform 0.2s var(--ease), box-shadow 0.2s;
 }
-.gate:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(58, 48, 41, 0.12); }
+.gate:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(21, 36, 61, 0.12); }
 .gate-art { display: block; overflow: hidden; border-right: 1px solid var(--line); }
 .gate-art svg { width: 100%; height: 100%; }
 .gate-body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; min-width: 0; }
@@ -102,7 +102,7 @@ body { background: var(--paper) radial-gradient(ellipse at 20% -10%, #f8efdf 0, 
 .qs { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--line-strong); color: var(--ink); text-decoration: none; font-weight: 600; }
 .qs svg { width: 20px; height: 20px; color: var(--son); }
 .qs:hover { border-color: var(--son); }
-.qs-empty { padding: 16px 18px; border-radius: 14px; background: var(--son-tint); border: 1px solid #e3bcb0; }
+.qs-empty { padding: 16px 18px; border-radius: 14px; background: var(--son-tint); border: 1px solid var(--hairline); }
 .qs-empty p { margin: 0 0 12px; }
 .tool-index ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
 @media (min-width: 720px) { .tool-index ul { grid-template-columns: repeat(3, 1fr); } }
@@ -115,9 +115,9 @@ body { background: var(--paper) radial-gradient(ellipse at 20% -10%, #f8efdf 0, 
 
 /* ——— Giấy dó: bề mặt đọc ——— */
 .do-slip, .do-sheet {
-  position: relative; background: var(--do); border: 1px solid #ddcca9; border-radius: 3px;
-  box-shadow: 0 1px 0 #fff inset, 0 8px 22px rgba(58, 48, 41, 0.08);
-  background-image: repeating-linear-gradient(0deg, transparent 0 27px, rgba(185, 162, 124, 0.08) 27px 28px);
+  position: relative; background: var(--do); border: 1px solid var(--hairline); border-radius: 3px;
+  box-shadow: 0 8px 22px rgba(21, 36, 61, 0.08);
+  background-image: none;
 }
 .do-slip { padding: 18px 20px; }
 .do-slip h2 { font-size: 1.2rem; }
@@ -135,7 +135,7 @@ body { background: var(--paper) radial-gradient(ellipse at 20% -10%, #f8efdf 0, 
 .stage { position: relative; margin: -16px -16px 22px; }
 .stage-art { height: 150px; overflow: hidden; border-bottom: 1px solid var(--ink-line); }
 .stage-art svg { width: 100%; height: 100%; }
-.stage-slip { position: relative; margin: -34px 14px 0; padding: 12px 16px 14px; background: var(--do); border: 1px solid #ddcca9; border-radius: 4px 12px 4px 12px; box-shadow: 0 10px 24px rgba(58, 48, 41, 0.12); }
+.stage-slip { position: relative; margin: -34px 14px 0; padding: 12px 16px 14px; background: var(--do); border: 1px solid var(--hairline); border-radius: 4px 12px 4px 12px; box-shadow: 0 10px 24px rgba(21, 36, 61, 0.12); }
 .stage-slip h1 { margin: 0 0 4px; }
 .stage-slip p { color: var(--ink-2); margin: 0; max-width: 62ch; }
 .stage-slip .backlink { margin-bottom: 2px; }
@@ -151,10 +151,10 @@ body { background: var(--paper) radial-gradient(ellipse at 20% -10%, #f8efdf 0, 
 .src-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .src-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; padding: 2px 9px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
 .src-tag::before { content: ''; width: 7px; height: 7px; border-radius: 2px; background: currentColor; }
-.src-calc { color: var(--el-thuy); border-color: #b9c8d4; background: #eef3f6; }
-.src-curated { color: var(--dong-text); border-color: #dcc79e; background: var(--dong-tint); }
+.src-calc { color: var(--el-thuy); border-color: var(--hairline); background: var(--primary-tint); }
+.src-curated { color: var(--dong-text); border-color: var(--hairline); background: var(--dong-tint); }
 .src-traditional { color: var(--ink); border-color: var(--line-strong); background: var(--paper-2); }
-.src-ai { color: var(--ngoc-deep); border-color: #b5cdbf; background: var(--ngoc-tint); }
+.src-ai { color: var(--ngoc-deep); border-color: var(--hairline); background: var(--ngoc-tint); }
 .src-ai::before { border-radius: 50%; }
 
 /* ——— Cổng hồ sơ (khi chưa chọn hồ sơ) ——— */
@@ -179,7 +179,7 @@ body { background: var(--paper) radial-gradient(ellipse at 20% -10%, #f8efdf 0, 
 .ai-head-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .ai-head-text b { font-family: var(--font-serif); font-size: 1.15rem; }
 .ai-head-text .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ai-consent { background: var(--do); border: 1px solid #ddcca9; border-radius: 12px; padding: 16px 18px; overflow: auto; }
+.ai-consent { background: var(--do); border: 1px solid var(--hairline); border-radius: 12px; padding: 16px 18px; overflow: auto; }
 .ai-consent h3 { margin-top: 0; }
 .ai-consent ul { padding-left: 20px; margin: 0 0 10px; }
 .ai-consent li { margin-bottom: 6px; }
@@ -192,13 +192,13 @@ body { background: var(--paper) radial-gradient(ellipse at 20% -10%, #f8efdf 0, 
 .ai-turn { display: flex; flex-direction: column; gap: 8px; }
 .ai-q { align-self: flex-end; max-width: 90%; background: var(--ink); color: var(--paper); padding: 10px 14px; border-radius: 14px 14px 4px 14px; overflow-wrap: anywhere; }
 .ai-pending { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 0.95rem; }
-.ai-answer { background: var(--do); border: 1px solid #ddcca9; border-radius: 4px 14px 14px 14px; padding: 14px 16px; font-size: 1rem; line-height: 1.6; overflow-wrap: anywhere; }
+.ai-answer { background: var(--do); border: 1px solid var(--hairline); border-radius: 4px 14px 14px 14px; padding: 14px 16px; font-size: 1rem; line-height: 1.6; overflow-wrap: anywhere; }
 .ai-answer ul { padding-left: 20px; margin: 0 0 10px; }
 .ai-answer p { margin: 0 0 8px; }
 .ai-answer .ai-sec { font-family: var(--font-sans); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dong-text); margin: 12px 0 4px; }
 .ai-answer .ai-sec:first-of-type { margin-top: 4px; }
 .ai-answer.curated { border-radius: 12px; }
-.ai-error { background: var(--son-tint); border: 1px solid #e3bcb0; border-radius: 12px; padding: 12px 14px; }
+.ai-error { background: var(--son-tint); border: 1px solid var(--hairline); border-radius: 12px; padding: 12px 14px; }
 .ai-error p { margin: 0 0 8px; }
 .ai-suggest { display: flex; flex-wrap: wrap; gap: 6px; }
 .ai-suggest .chip { text-align: left; }
@@ -227,7 +227,7 @@ body { background: var(--paper) radial-gradient(ellipse at 20% -10%, #f8efdf 0, 
 /* Tử Vi: lá số + khung đọc cung bên cạnh (desktop) */
 .tv-layout { display: grid; gap: 16px; }
 @media (min-width: 1000px) { .tv-layout { grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); align-items: start; } .tv-side { position: sticky; top: 16px; } }
-.tv-cell.selected { background: #fff3df; box-shadow: inset 0 0 0 3px var(--ngoc); }
+.tv-cell.selected { background: var(--primary-tint); box-shadow: inset 0 0 0 3px var(--ngoc); }
 .tv-cell.soul.selected { box-shadow: inset 0 0 0 3px var(--ngoc), inset 0 0 0 5px var(--son); }
 .tv-side .do-sheet { padding: 18px 20px; }
 .tv-side-empty { color: var(--ink-2); }
@@ -235,7 +235,7 @@ body { background: var(--paper) radial-gradient(ellipse at 20% -10%, #f8efdf 0, 
 /* Bát Tự: bốn cột như cột đình */
 .pillars-v2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; position: relative; padding-top: 20px; }
 .pillars-v2::before { content: ''; position: absolute; left: -4px; right: -4px; top: 0; height: 14px; border-radius: 4px; background: var(--wood); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2); }
-.pillars-v2 .pillar { border-radius: 4px 4px 10px 10px; background: var(--do); border-color: #d9c7a4; }
+.pillars-v2 .pillar { border-radius: 4px 4px 10px 10px; background: var(--do); border-color: var(--hairline); }
 .pillars-v2 .pillar.is-day { border-color: var(--son); }
 .bz-steps { counter-reset: step; display: grid; gap: 14px; }
 .bz-step { position: relative; padding-left: 46px; }
@@ -245,7 +245,7 @@ body { background: var(--paper) radial-gradient(ellipse at 20% -10%, #f8efdf 0, 
 
 /* Tương hợp: bố cục hai người */
 .pair-comp { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
-.pair-person { background: var(--do); border: 1px solid #ddcca9; border-radius: 12px; padding: 12px 14px; min-width: 0; text-align: center; }
+.pair-person { background: var(--do); border: 1px solid var(--hairline); border-radius: 12px; padding: 12px 14px; min-width: 0; text-align: center; }
 .pair-person b { font-family: var(--font-serif); font-size: 1.1rem; display: block; overflow-wrap: anywhere; }
 .pair-person span { font-size: 0.88rem; color: var(--ink-2); }
 .pair-knot { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--son); color: #fff8ef; font-family: var(--font-serif); font-weight: 700; }

@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, type ReactElement, type ReactNode, type SVGProps } from 'react'
 import { HashRouter, Route, Routes, useLocation, Link } from 'react-router-dom'
-import { IcExplore, IcHexagram, IcPerson, IcSun, IcToday } from './design-system/icons'
+import { IcChat, IcExplore, IcHexagram, IcPerson, IcSun, IcToday } from './design-system/icons'
 import { Seal } from './design-system/art'
 import { ToastProvider } from './design-system/ui'
 import Home from './pages/Home'
@@ -62,7 +62,7 @@ function Shell({ children }: { children: ReactNode }) {
   const wide = /^\/(la-so\/(tu-vi|bat-tu|tuong-hop|chiem-tinh)|lich$|lich\/chon-ngay|kham-pha\/kinh-dich\/thu-vien)/.test(pathname) || pathname === '/' || pathname.startsWith('/van-trinh')
   const panelOpen = ai.open && ai.isDesktop && pathname !== '/kimkim'
   return (
-    <div className={`shell ${panelOpen ? 'with-ai' : ''}`}>
+    <div className={`shell ${panelOpen ? 'with-ai' : ''} ${pathname === '/' ? 'is-home' : ''}`}>
       <a className="skip-link" href="#main">Bỏ qua tới nội dung</a>
       <nav className="side-nav" aria-label="Điều hướng chính">
         <Link to="/" className="brand">
@@ -85,15 +85,16 @@ function Shell({ children }: { children: ReactNode }) {
         </div>
       </nav>
       <div className="content-col">
+        <div className={`aurora ${pathname === '/' ? 'aurora-home' : ''}`} aria-hidden="true"><i /><i /><i /><i /><i /></div>
         <header className="topbar">
           <Link to="/" className="brand" aria-label="KimKim Cổ Học — về trang Hôm nay">
-            <Seal size={32} />
+            <Seal size={30} />
             <span className="brand-name">KimKim Cổ Học</span>
           </Link>
           <span style={{ flex: 1 }} />
           {pathname !== '/kimkim' && (
-            <button className="btn btn-secondary btn-sm topbar-ai" onClick={() => ai.openAssistant()}>
-              Hỏi KimKim
+            <button className="topbar-ai" onClick={() => ai.openAssistant()}>
+              <IcChat /> <span>Hỏi KimKim</span>
             </button>
           )}
         </header>
@@ -105,6 +106,7 @@ function Shell({ children }: { children: ReactNode }) {
         </aside>
       )}
       <nav className="bottom-nav" aria-label="Điều hướng chính">
+        <span className="nav-thumb" aria-hidden="true" style={{ transform: `translateX(${NAV.findIndex((n) => n.id === tab) * 100}%)` }} />
         {NAV.map((n) => (
           <Link key={n.to} to={n.to} className={tab === n.id ? 'active' : ''} aria-current={tab === n.id ? 'page' : undefined}>
             <span className="nav-ico">

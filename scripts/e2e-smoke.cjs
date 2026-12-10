@@ -12,11 +12,11 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(B); await p.evaluate(P => localStorage.setItem('kimkim.v1.profiles', JSON.stringify([P])), P);
   await p.goto(B + '#/'); await p.reload(); await p.waitForTimeout(600);
-  const t1 = await p.locator('.word h2').first().innerText();
+  const t1 = await p.locator('.hv-word-title').first().innerText();
   const c1 = await p.evaluate(() => localStorage.getItem('kimkim.v1.insights.v1'));
-  ok(/Chào Sally thử/.test(await p.locator('h1').first().innerText()), 'Home chào theo tên hồ sơ');
+  ok(/Chào Sally thử/.test(await p.locator('.hv-hello').innerText()) && (await p.locator('h1').first().innerText()) === 'Hôm nay', 'Home chào theo tên hồ sơ, tiêu đề Hôm nay');
   await p.reload(); await p.waitForTimeout(600);
-  const t2 = await p.locator('.word h2').first().innerText();
+  const t2 = await p.locator('.hv-word-title').first().innerText();
   const c2 = await p.evaluate(() => localStorage.getItem('kimkim.v1.insights.v1'));
   ok(t1 === t2 && c1 === c2 && c1, 'Reload cùng ngày: cùng thông điệp, cache không đổi (generatedAt giữ nguyên)');
   // sửa giờ sinh
@@ -24,7 +24,28 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
   await p.reload(); await p.waitForTimeout(600);
   const n = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('kimkim.v1.insights.v1'))).length);
   ok(n === 2, 'Sửa giờ sinh → bản tính mới, bản cũ được giữ (' + n + ' bản)');
-  await p.locator('summary', { hasText: 'Căn cứ' }).first().click();
+  // Bộ chọn kỳ trên Home: đổi nội dung thật + URL, không cuộn lại đầu trang
+  await p.evaluate(() => window.scrollTo(0, 300)); const y0 = await p.evaluate(() => scrollY)
+  await p.getByRole('group', { name: 'Kỳ' }).getByRole('button', { name: 'Tháng' }).click(); await p.waitForTimeout(450);
+  ok(p.url().includes('ky=month') && await p.locator('.month-grid .mg-day').count() >= 28 && await p.evaluate(() => scrollY) === y0, 'Home: chọn Tháng → lịch tháng, URL ?ky=month, giữ vị trí cuộn');
+  await p.getByRole('group', { name: 'Kỳ' }).getByRole('button', { name: 'Tuần' }).click(); await p.waitForTimeout(450);
+  ok(await p.locator('.hv-period .week-strip a').count() === 7 && /Tổng quan tuần này/.test(await p.locator('#dom-h').innerText()), 'Home: chọn Tuần → dải 7 ngày + tổng quan tuần');
+  await p.getByRole('group', { name: 'Kỳ' }).getByRole('button', { name: 'Ngày' }).click(); await p.waitForTimeout(450);
+  ok(await p.locator('.hstrip-track .hour').count() === 12, 'Home: chọn Ngày → 12 giờ trong ngày');
+  // Lĩnh vực → sheet giải thích, Esc đóng và trả focus
+  await p.locator('.domain').first().click(); await p.waitForTimeout(400);
+  ok(await p.locator('.sheet .theme-sheet').isVisible(), 'Chạm lĩnh vực mở phần giải thích');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(700);
+  ok(await p.locator('.sheet').count() === 0 && await p.evaluate(() => document.activeElement?.classList.contains('domain')), 'Esc đóng sheet có chuyển động, focus trở lại hàng đã chạm');
+  // Vòng độ thuận: số trên vòng = tổng trong bảng cách tính
+  const ringTxt = await p.locator('.hv-ring .ring-text b').first().innerText();
+  await p.locator('.hv-ring').click(); await p.waitForTimeout(450);
+  const total = await p.locator('.sheet .score-table tfoot td').innerText();
+  ok(/^\d+%$/.test(ringTxt) && ringTxt === total + '%' && await p.getByText(/không phải xác suất/).count() > 0, 'Vòng độ thuận ' + ringTxt + ' khớp tổng trong bảng cách tính');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(500);
+  // Lời tiên sinh → sheet đọc sâu
+  await p.locator('.hv-word-main').click(); await p.waitForTimeout(400);
+  await p.locator('.sheet summary', { hasText: 'Căn cứ' }).first().click();
   ok(await p.getByText(/Hồ sơ đã được sửa: có 1 bản tính trước đó/).isVisible(), 'Căn cứ nêu nguồn gốc phiên bản (r2, có bản cũ)');
   // nhật ký
   await p.getByRole('button', { name: 'Ghi vào nhật ký' }).first().click();
@@ -50,7 +71,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
   await p.locator('.tv-cell').nth(3).click(); await p.waitForTimeout(400);
   const dlg = p.getByRole('dialog');
   ok(await dlg.isVisible() && /Cung/.test(await dlg.getAttribute('aria-label')), 'Chạm cung Tử Vi mở sheet giải thích (' + (await dlg.getAttribute('aria-label')) + ')');
-  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(500);
   ok(!(await dlg.isVisible()), 'Esc đóng sheet');
   // tab active
   await p.goto(B + '#/kham-pha/kinh-dich'); await p.waitForTimeout(400);

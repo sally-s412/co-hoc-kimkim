@@ -20,7 +20,7 @@ export function JournalPage() {
   return (
     <>
       <PageHead title="Sổ tay" eyebrow="Của riêng bạn">
-        <p>Kết quả đã lưu, ngày đã chọn và ghi chép suy ngẫm. Mọi thứ nằm trên thiết bị này.</p>
+        <p>Quẻ, ngày đã chọn và ghi chép của bạn — lưu trên máy này.</p>
       </PageHead>
       {!storageAvailable() && <Notice tone="son">Trình duyệt đang chặn bộ nhớ cục bộ (có thể do chế độ ẩn danh). Dữ liệu chỉ giữ đến khi bạn đóng trang.</Notice>}
       {journal.length === 0 ? (

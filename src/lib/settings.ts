@@ -45,7 +45,7 @@ export function useApplyTheme() {
     const apply = () => {
       const dark = s.theme === 'dark' || (s.theme === 'system' && mq.matches)
       document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0D1224' : '#F7F8FC')
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0e2463' : '#f3f6fc')
     }
     apply()
     mq.addEventListener?.('change', apply)

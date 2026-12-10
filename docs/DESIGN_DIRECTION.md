@@ -46,3 +46,38 @@ Tab: **Hôm nay · Vận trình · Khám phá · Gieo quẻ · Của tôi**. Des
 
 ## Mobile
 Vùng chạm ≥44px; body 17px; input 16px (iOS không zoom); safe area dưới cho tab bar; nội dung cuối trang không bị tab bar che (E2E kiểm). Bàn phím ảo: **chưa kiểm trên thiết bị thật**.
+
+## Aurora Royal Blue (12/2026)
+
+Màu chủ đạo lấy theo ảnh tham chiếu người dùng gửi: xanh hoàng gia ngả chàm thay cho xanh tươi #2563EB.
+
+| Token | Sáng | Tối |
+|---|---|---|
+| bg | #F3F6FC | #0E2463 |
+| surface | #FFFFFF | #163071 |
+| surface-2 / raised | #EAF0FA / #FFFFFF | #1E3A80 |
+| text / text-2 | #0F1F45 / #47567A | #F2F6FF / #BCCBEC |
+| primary | #2647B0 | #A4C2FE (chữ nhấn xanh dịu) |
+| nút chính | gradient #3157C4→#1D3E9E, chữ trắng | nền trắng, chữ #1D3B95 |
+| aurora | ice #D3E0FF · azure #5D82D8 · periwinkle #A4C2FE · sapphire #2E52B8 · indigo #1F3A8A | quầng sáng #3E65B4 |
+
+Đã kiểm tra tương phản bằng `node scripts/contrast-check.mjs` (52 cặp, đều đạt).
+
+Thanh điều hướng mobile là thanh tab nổi dạng kính. Nó cách mép 10px, có tính vùng an toàn, và nền chọn trượt sang tab đang mở (tắt khi giảm chuyển động). Topbar có nút "Hỏi KimKim" 44×44px.
+
+## Độ thuận (`kk-thuan-1.0`, src/insight/score.ts)
+
+Vòng % là **điểm có trọng số**. Nó không phải xác suất hay "phần trăm may mắn".
+
+- **Nền:** 60 điểm.
+- **Nhật chi** (chi ngày so với nhật chi trong Bát Tự): lục hợp +14, tam hợp +10, đồng +3, hại −8, hình −12, xung −18.
+- **Tuổi** (chi năm sinh âm lịch): hợp +6, xung −8, thiên khắc địa xung −12.
+- **Hoàng đạo / Hắc đạo:** ±8.
+- **Trực:** Thành/Khai/Định/Mãn +5; Phá/Nguy/Bế −6.
+- **Tam nương, Nguyệt kỵ:** −6 mỗi loại.
+- **Giới hạn:** điểm kẹp trong 5–95. Tuần và tháng lấy trung bình các ngày.
+- **Mức:** ≥75 Rất thuận, ≥62 Thuận, ≥48 Bình hoà, ≥35 Nên chậm, còn lại Cần lưu ý.
+
+Thập thần chưa được tính, vì chưa có phép xác định dụng thần.
+
+Mọi điểm đều mở được bảng cách tính. Bảng liệt kê từng yếu tố và tổng, và tổng phải khớp với số trên vòng (E2E có kiểm tra).

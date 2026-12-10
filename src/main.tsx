@@ -21,6 +21,7 @@ import './design-system/components.css'
 import './pages/pages.css'
 import './design-system/nepviet.css'
 import './design-system/theme.css'
+import './pages/home.css'
 import App from './App'
 
 createRoot(document.getElementById('root')!).render(
@@ -28,6 +29,11 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// Tạm dừng hiệu ứng nền (cực quang) khi trang không hiển thị.
+const syncHidden = () => document.documentElement.toggleAttribute('data-hidden', document.hidden)
+document.addEventListener('visibilitychange', syncHidden)
+syncHidden()
 
 // PWA: đăng ký service worker nếu được phép (bỏ qua lỗi trong môi trường nhúng)
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

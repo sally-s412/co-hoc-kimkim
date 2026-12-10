@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { SyncPanel } from '../sync/SyncPanel'
 import { Link } from 'react-router-dom'
-import { Mascot } from '../brand/Mascot'
 import { mascotPortrait } from '../brand/mascotAssets'
 import { IcBook, IcChart, IcGlossary, IcInfo, IcNext, IcPerson, IcPlus } from '../design-system/icons'
 import { TZ_OPTIONS, useSettings, type ThemePref } from '../lib/settings'
@@ -21,9 +20,9 @@ export default function CuaToiPage() {
 
   return (
     <div style={{ maxWidth: 720 }}>
-      <header className="today-head">
-        <Mascot size={52} mood="wink" label="Kim Kim tiên sinh" />
-        <div><h1>Của tôi</h1><div className="sub">Hồ sơ, nhật ký, giao diện và quyền riêng tư</div></div>
+      <header className="page-head">
+        <h1>Của tôi</h1>
+        <p className="sub">Hồ sơ, nhật ký, giao diện và quyền riêng tư.</p>
       </header>
 
       {profile && !profile.sample ? (
@@ -102,9 +101,7 @@ export default function CuaToiPage() {
         <div className="row mascot-intro" style={{ cursor: 'default' }}>
           <img src={mascotPortrait} alt="Chú chó KimKim — Kim Kim tiên sinh" />
           <span className="small">
-            Kim Kim tiên sinh là chú chó KimKim thật — tai to dựng đứng, lông nâu vàng, nếp trán suy tư và cái nháy mắt hóm hỉnh.
-            <br />
-            <b>Hình ảnh:</b> ảnh thật của KimKim (tách nền). Bộ biểu cảm minh hoạ riêng có thể bổ sung sau.
+            Kim Kim tiên sinh là chú chó KimKim thật — tai to dựng đứng, lông nâu vàng. Tiên sinh đồng hành qua lời nhắn, lời giải thích và câu trả lời trong app.
           </span>
         </div>
       </div>

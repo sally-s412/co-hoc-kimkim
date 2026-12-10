@@ -77,7 +77,7 @@ export default function BaziPage() {
 
   const stage = (
     <Stage scene="veranda" title="Bát Tự · Tứ Trụ" eyebrow="Hiểu mình" back={{ to: '/la-so', label: 'Lá số' }}>
-      <p>Tám chữ Can Chi của năm, tháng, ngày, giờ sinh — tính theo tiết khí thiên văn. Đọc từng lớp, từ "bạn là ai" đến "mùa nào trong đời".</p>
+      <p>Tám chữ của năm, tháng, ngày, giờ sinh — hiểu tính cách gốc và mùa nào trong đời.</p>
     </Stage>
   )
   if (!profile) return <>{stage}<ProfileGate module="Bát Tự" returnTo={RETURN} needTime="optional" onPick={(id) => setSp({ p: id })} /></>

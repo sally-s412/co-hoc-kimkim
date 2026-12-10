@@ -120,7 +120,7 @@ export default function ChiemTinhPage() {
 
   const stage = (
     <Stage scene="pond" title="Chiêm tinh" eyebrow="Bản đồ sao lúc sinh" back={{ to: '/kham-pha', label: 'Khám phá' }}>
-      <p>Vị trí Mặt Trời, Mặt Trăng và các hành tinh lúc bạn chào đời — theo hoàng đạo nhiệt đới và hệ nhà Placidus, cách phổ biến nhất hiện nay.</p>
+      <p>Bầu trời lúc bạn chào đời, và các hành tinh đang chạm vào nó mỗi ngày.</p>
     </Stage>
   )
   if (!profile) return <>{stage}<ProfileGate module="bản đồ sao" returnTo={RETURN} needTime="optional" onPick={(id) => setSp({ p: id })} /></>

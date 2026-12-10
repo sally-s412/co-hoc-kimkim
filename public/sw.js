@@ -1,5 +1,5 @@
 // KimKim Cổ Học — service worker tối giản: cache-first cho tài nguyên tĩnh cùng nguồn, network-first cho trang, bỏ qua /api/.
-const CACHE = 'kimkim-v5'
+const CACHE = 'kimkim-v6'
 self.addEventListener('install', (e) => { self.skipWaiting() })
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()))

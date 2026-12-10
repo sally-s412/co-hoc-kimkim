@@ -155,7 +155,7 @@ export default function TuviPage() {
 
   const stage = (
     <Stage scene="veranda" title="Lá số Tử Vi" eyebrow="Hiểu mình" back={{ to: '/la-so', label: 'Lá số' }}>
-      <p>Mười hai cung lập từ ngày giờ sinh âm lịch — đọc như một tấm bản đồ để hiểu mình, không phải bản án định sẵn.</p>
+      <p>Mười hai cung như một tấm bản đồ để hiểu mình — không phải bản án định sẵn.</p>
     </Stage>
   )
 

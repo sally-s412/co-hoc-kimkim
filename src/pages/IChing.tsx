@@ -81,7 +81,7 @@ export default function IChingPage() {
     return (
       <>
         <Stage scene="pond" title="Gieo quẻ Kinh Dịch" eyebrow="Ngẫm việc" back={{ to: '/gieo-que', label: 'Gieo quẻ' }}>
-          <p>Gieo ba đồng xu sáu lần. Mỗi lần cho một hào, xếp từ dưới lên. Hãy giữ câu hỏi trong đầu — hoặc viết ra nếu muốn.</p>
+          <p>Giữ câu hỏi trong đầu, gieo ba đồng xu sáu lần để dựng quẻ từ dưới lên.</p>
         </Stage>
         <div className="panel stack">
           <div className="field">
@@ -116,7 +116,7 @@ export default function IChingPage() {
             <span className="sr-only">Quẻ đang hình thành từ dưới lên</span>
             <div className="hexfig hexfig-md partial" aria-label="Các hào đã gieo">
               {[5, 4, 3, 2, 1, 0].map((i) => (
-                <div key={i} className={`hexline ${i < values.length ? (partialLines[i] ? 'yang' : 'yin') : 'empty'} ${i < values.length && isMoving(values[i]) ? 'moving' : ''}`}>
+                <div key={`${i}-${i < values.length ? 'on' : 'off'}`} className={`hexline ${i < values.length ? (partialLines[i] ? 'yang' : 'yin') : 'empty'} ${i < values.length && isMoving(values[i]) ? 'moving' : ''} ${i === values.length - 1 && !flipping ? 'just' : ''}`}>
                   {i < values.length ? (partialLines[i] ? <span /> : (<><span /><span /></>)) : <span />}
                 </div>
               ))}
@@ -158,7 +158,7 @@ export default function IChingPage() {
       <PageHead title={`${P.full}`} eyebrow={`Quẻ ${P.n} · Kinh Dịch`} back={{ to: '/gieo-que', label: 'Gieo quẻ' }}>
         {cast.question && <p>Câu hỏi: <i>{cast.question}</i></p>}
       </PageHead>
-      <div className="result-layout">
+      <div className="result-layout enter">
         <div className="panel stack" style={{ alignItems: 'center' }}>
           <div className="hex-pair">
             <figure>
@@ -273,7 +273,7 @@ export function HexagramLibrary() {
     return (
       <>
         <PageHead title={sel.full} eyebrow={`Quẻ ${sel.n}`} back={{ to: '/kham-pha/kinh-dich/thu-vien', label: 'Thư viện 64 quẻ' }} />
-        <div className="result-layout">
+        <div className="result-layout enter">
           <div className="panel" style={{ display: 'grid', placeItems: 'center', gap: 12 }}>
             <HexagramFigure lines={linesOfHexagram(sel.n)} label={sel.full} />
             <span className="small muted">Trên {t.upper.name} ({t.upper.nature}) · Dưới {t.lower.name} ({t.lower.nature})</span>
