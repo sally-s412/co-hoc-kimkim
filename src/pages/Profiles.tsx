@@ -376,6 +376,10 @@ export function ProfileEditor() {
                 <label htmlFor="f-lon">Kinh độ (nếu biết)</label>
                 <input id="f-lon" className="input" type="number" step="0.01" value={d.customLongitude ?? ''} onChange={(e) => set('customLongitude', e.target.value === '' ? undefined : parseFloat(e.target.value))} />
               </div>
+              <div className="field">
+                <label htmlFor="f-lat">Vĩ độ (cho cung nhà chiêm tinh)</label>
+                <input id="f-lat" className="input" type="number" step="0.01" min={-90} max={90} value={d.customLatitude ?? ''} onChange={(e) => set('customLatitude', e.target.value === '' ? undefined : parseFloat(e.target.value))} />
+              </div>
             </div>
           )}
           {touched && (errors.tz || errors.lon) && <span className="err">{errors.tz || errors.lon}</span>}

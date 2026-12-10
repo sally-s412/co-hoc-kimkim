@@ -127,6 +127,18 @@ function buildSystem(v) {
   return parts.join('\n\n')
 }
 
+/**
+ * Nguồn gọi có được phép không: nằm trong danh sách, hoặc CÙNG tên miền với máy chủ
+ * (app và API chung địa chỉ, vd. *.vercel.app). Trang web khác không giả được Origin trong trình duyệt.
+ */
+export function originAllowed(req, allowed) {
+  const origin = req.headers.origin
+  if (!origin) return false
+  if (allowed.includes(origin)) return true
+  const host = String(req.headers.host || '').trim().toLowerCase()
+  try { return Boolean(host) && new URL(origin).host.toLowerCase() === host } catch { return false }
+}
+
 /** Giới hạn tốc độ trong bộ nhớ (một tiến trình). */
 export function createLimiter({ perWindow, windowMs, perDay, globalPerDay, now = () => Date.now() }) {
   const hits = new Map()
@@ -228,11 +240,12 @@ export function createHandler({ env, fetchImpl = globalThis.fetch, now = () => D
   return async function handle(req, res) {
     const started = now()
     const origin = req.headers.origin
-    const cors = origin && allowed.includes(origin)
+    const okOrigin = originAllowed(req, allowed)
+    const cors = okOrigin
       ? { 'access-control-allow-origin': origin, vary: 'Origin', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-max-age': '600' }
       : {}
     const url = new URL(req.url, 'http://x')
-    if (req.method === 'OPTIONS') { res.writeHead(origin && allowed.includes(origin) ? 204 : 403, cors).end(); return }
+    if (req.method === 'OPTIONS') { res.writeHead(okOrigin ? 204 : 403, cors).end(); return }
     if (url.pathname === '/api/kimkim/health' && req.method === 'GET') {
       const out = { ok: true, provider: 'gemini', configured: Boolean(apiKey), model: apiKey ? model : null, spec: SPEC.version }
       if (apiKey && url.searchParams.get('probe') === '1') out.probe = await runProbe()
@@ -240,11 +253,11 @@ export function createHandler({ env, fetchImpl = globalThis.fetch, now = () => D
     }
     if (url.pathname !== '/api/kimkim/chat') return err(res, 404, 'not_found', 'Không tìm thấy.', cors)
     if (req.method !== 'POST') return err(res, 405, 'method', 'Chỉ hỗ trợ POST.', cors)
-    if (!origin || !allowed.includes(origin)) return err(res, 403, 'origin', 'Nguồn gọi không được phép.')
+    if (!okOrigin) return err(res, 403, 'origin', 'Nguồn gọi không được phép.')
     if (!String(req.headers['content-type'] || '').includes('application/json')) return err(res, 415, 'content_type', 'Cần JSON.', cors)
     if (!apiKey) return err(res, 503, 'not_configured', 'KimKim AI chưa được cấu hình trên máy chủ.', cors)
 
-    const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || 'unknown'
+    const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket?.remoteAddress || 'unknown'
     const rl = limiter(ip)
     if (!rl.ok) {
       log(429, rl.scope, now() - started)

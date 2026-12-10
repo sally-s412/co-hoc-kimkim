@@ -1,16 +1,22 @@
-import { Suspense, lazy, useEffect, type ReactNode } from 'react'
-import { HashRouter, NavLink, Route, Routes, useLocation, Link } from 'react-router-dom'
-import { IcBook, IcCalendar, IcChart, IcExplore, IcToday } from './design-system/icons'
+import { Suspense, lazy, useEffect, type ReactElement, type ReactNode, type SVGProps } from 'react'
+import { HashRouter, Route, Routes, useLocation, Link } from 'react-router-dom'
+import { IcExplore, IcHexagram, IcPerson, IcSun, IcToday } from './design-system/icons'
 import { Seal } from './design-system/art'
 import { ToastProvider } from './design-system/ui'
 import Home from './pages/Home'
-import { ExploreHub, LasoHub, LichHub } from './pages/Hubs'
+import { ExploreHub, GieoQueHub, LasoHub, LichHub } from './pages/Hubs'
+import VanTrinhPage from './pages/VanTrinh'
+import CuaToiPage from './pages/CuaToi'
+import { useApplyTheme } from './lib/settings'
+import { useSyncEngine } from './sync/sync'
 import IChingPage, { HexagramLibrary } from './pages/IChing'
 import XamPage from './pages/Xam'
 import { ProfileEditor, ProfileList } from './pages/Profiles'
 const TuviPage = lazy(() => import('./pages/Tuvi'))
 import BaziPage from './pages/Bazi'
 import CompatPage from './pages/Compat'
+const ChiemTinhPage = lazy(() => import('./pages/ChiemTinh'))
+const MaiHoaPage = lazy(() => import('./pages/MaiHoa'))
 import { CalendarPage, ConvertPage } from './pages/Calendar'
 import ChonNgayPage from './pages/ChonNgay'
 import { JournalEntryPage, JournalPage } from './pages/Journal'
@@ -19,13 +25,23 @@ import { AssistantProvider, useAssistant } from './ai/assistant'
 import { AssistantPanel } from './ai/AssistantPanel'
 import KimKimPage from './pages/KimKim'
 
-const NAV = [
-  { to: '/', label: 'Hôm nay', icon: IcToday, end: true },
-  { to: '/kham-pha', label: 'Khám phá', icon: IcExplore },
-  { to: '/la-so', label: 'Lá số', icon: IcChart },
-  { to: '/lich', label: 'Lịch', icon: IcCalendar },
-  { to: '/so-tay', label: 'Sổ tay', icon: IcBook },
+type TabId = 'home' | 'van' | 'kham' | 'gieo' | 'me'
+const NAV: { id: TabId; to: string; label: string; icon: (p: SVGProps<SVGSVGElement>) => ReactElement }[] = [
+  { id: 'home', to: '/', label: 'Hôm nay', icon: IcToday },
+  { id: 'van', to: '/van-trinh', label: 'Vận trình', icon: IcSun },
+  { id: 'kham', to: '/kham-pha', label: 'Khám phá', icon: IcExplore },
+  { id: 'gieo', to: '/gieo-que', label: 'Gieo quẻ', icon: IcHexagram },
+  { id: 'me', to: '/cua-toi', label: 'Của tôi', icon: IcPerson },
 ]
+
+/** Tab đang hoạt động theo đường dẫn — giữ mọi route cũ, chỉ đổi cách nhóm. */
+function tabOf(pathname: string): TabId {
+  if (pathname === '/') return 'home'
+  if (pathname.startsWith('/van-trinh')) return 'van'
+  if (pathname.startsWith('/gieo-que') || pathname.startsWith('/kham-pha/xin-xam') || (pathname.startsWith('/kham-pha/kinh-dich') && !pathname.includes('thu-vien'))) return 'gieo'
+  if (pathname.startsWith('/cua-toi') || pathname.startsWith('/so-tay') || pathname.startsWith('/la-so/ho-so') || pathname.startsWith('/gioi-thieu')) return 'me'
+  return 'kham'
+}
 
 function ScrollTop() {
   const { pathname } = useLocation()
@@ -40,7 +56,10 @@ function ScrollTop() {
 function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const ai = useAssistant()
-  const wide = /^\/(la-so\/(tu-vi|bat-tu|tuong-hop)|lich$|lich\/chon-ngay|kham-pha\/kinh-dich\/thu-vien)/.test(pathname) || pathname === '/'
+  useApplyTheme()
+  useSyncEngine()
+  const tab = tabOf(pathname)
+  const wide = /^\/(la-so\/(tu-vi|bat-tu|tuong-hop|chiem-tinh)|lich$|lich\/chon-ngay|kham-pha\/kinh-dich\/thu-vien)/.test(pathname) || pathname === '/' || pathname.startsWith('/van-trinh')
   const panelOpen = ai.open && ai.isDesktop && pathname !== '/kimkim'
   return (
     <div className={`shell ${panelOpen ? 'with-ai' : ''}`}>
@@ -49,13 +68,13 @@ function Shell({ children }: { children: ReactNode }) {
         <Link to="/" className="brand">
           <Seal size={38} />
           <span className="brand-name">
-            KimKim Cổ Học<small>sân đình của những câu hỏi</small>
+            KimKim Cổ Học<small>Hiểu mình. Thuận thời.</small>
           </span>
         </Link>
         {NAV.map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.end} className="nav-link">
+          <Link key={n.to} to={n.to} className={`nav-link ${tab === n.id ? 'active' : ''}`} aria-current={tab === n.id ? 'page' : undefined}>
             <n.icon /> {n.label}
-          </NavLink>
+          </Link>
         ))}
         <button className={`nav-link nav-ai ${panelOpen ? 'active' : ''}`} onClick={() => (panelOpen ? ai.closeAssistant() : ai.openAssistant())} aria-expanded={panelOpen}>
           <Seal size={22} mood="think" /> Hỏi KimKim
@@ -74,7 +93,7 @@ function Shell({ children }: { children: ReactNode }) {
           <span style={{ flex: 1 }} />
           {pathname !== '/kimkim' && (
             <button className="btn btn-secondary btn-sm topbar-ai" onClick={() => ai.openAssistant()}>
-              <Seal size={20} mood="think" /> Hỏi KimKim
+              Hỏi KimKim
             </button>
           )}
         </header>
@@ -87,12 +106,12 @@ function Shell({ children }: { children: ReactNode }) {
       )}
       <nav className="bottom-nav" aria-label="Điều hướng chính">
         {NAV.map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.end}>
+          <Link key={n.to} to={n.to} className={tab === n.id ? 'active' : ''} aria-current={tab === n.id ? 'page' : undefined}>
             <span className="nav-ico">
               <n.icon />
             </span>
             {n.label}
-          </NavLink>
+          </Link>
         ))}
       </nav>
     </div>
@@ -108,8 +127,12 @@ export default function App() {
         <Shell>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/van-trinh" element={<VanTrinhPage />} />
+            <Route path="/gieo-que" element={<GieoQueHub />} />
+            <Route path="/cua-toi" element={<CuaToiPage />} />
             <Route path="/kham-pha" element={<ExploreHub />} />
             <Route path="/kham-pha/kinh-dich" element={<IChingPage />} />
+            <Route path="/gieo-que/mai-hoa" element={<Suspense fallback={<div className="empty"><div className="spinner" style={{ margin: '0 auto' }} /></div>}><MaiHoaPage /></Suspense>} />
             <Route path="/kham-pha/kinh-dich/thu-vien" element={<HexagramLibrary />} />
             <Route path="/kham-pha/kinh-dich/thu-vien/:n" element={<HexagramLibrary />} />
             <Route path="/kham-pha/xin-xam" element={<XamPage />} />
@@ -120,6 +143,7 @@ export default function App() {
             <Route path="/la-so/tu-vi" element={<Suspense fallback={<div className="empty"><div className="spinner" style={{ margin: '0 auto' }} /><p>Đang mở bộ an sao…</p></div>}><TuviPage /></Suspense>} />
             <Route path="/la-so/bat-tu" element={<BaziPage />} />
             <Route path="/la-so/tuong-hop" element={<CompatPage />} />
+            <Route path="/la-so/chiem-tinh" element={<Suspense fallback={<div className="empty"><div className="spinner" style={{ margin: '0 auto' }} /><p>Đang tính vị trí các hành tinh…</p></div>}><ChiemTinhPage /></Suspense>} />
             <Route path="/lich" element={<CalendarPage />} />
             <Route path="/lich/doi-ngay" element={<ConvertPage />} />
             <Route path="/lich/chon-ngay" element={<ChonNgayPage />} />

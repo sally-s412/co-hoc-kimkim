@@ -1,7 +1,7 @@
 // Máy chủ KimKim AI: kiểm tra yêu cầu, giới hạn, lỗi nhà cung cấp, không lộ khoá, không log nội dung.
 import { describe, expect, it, vi } from 'vitest'
 import { EventEmitter, Readable } from 'node:stream'
-import { checkToolCalls, createHandler, createLimiter, validateChatRequest } from './handler.mjs'
+import { checkToolCalls, createHandler, createLimiter, originAllowed, validateChatRequest } from './handler.mjs'
 
 const ORIGIN = 'https://kimkim-co-hoc.onrender.com'
 function mockReq({ method = 'POST', url = '/api/kimkim/chat', body, origin = ORIGIN, ip = '1.1.1.1' }) {
@@ -95,6 +95,17 @@ describe('createHandler', () => {
     expect((await call(h, { body: goodBody, origin: 'https://evil.example' })).status).toBe(403)
     expect((await call(h, { body: goodBody, origin: null })).status).toBe(403)
     expect(f).not.toHaveBeenCalled()
+  })
+  it('Cùng tên miền (app và API chung địa chỉ, vd. Vercel) được phép; khác tên miền thì không', () => {
+    const allowed = [ORIGIN]
+    const h = (origin, host) => ({ headers: { ...(origin ? { origin } : {}), ...(host ? { host } : {}) } })
+    expect(originAllowed(h(ORIGIN, 'x'), allowed)).toBe(true)
+    expect(originAllowed(h('https://kimkim.vercel.app', 'kimkim.vercel.app'), allowed)).toBe(true)
+    expect(originAllowed(h('https://kimkim.vercel.app', 'KimKim.vercel.app'), allowed)).toBe(true)
+    expect(originAllowed(h('https://evil.example', 'kimkim.vercel.app'), allowed)).toBe(false)
+    expect(originAllowed(h('https://kimkim.vercel.app.evil.example', 'kimkim.vercel.app'), allowed)).toBe(false)
+    expect(originAllowed(h(null, 'kimkim.vercel.app'), allowed)).toBe(false)
+    expect(originAllowed(h('null', 'kimkim.vercel.app'), allowed)).toBe(false)
   })
   it('Yêu cầu quá lớn → 413; JSON hỏng → 400', async () => {
     const h = createHandler({ env, fetchImpl: vi.fn() })

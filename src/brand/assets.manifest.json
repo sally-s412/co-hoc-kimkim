@@ -1,0 +1,14 @@
+{
+  "character": "Kim Kim tiên sinh",
+  "updated": "2026-12-10",
+  "note": "Ảnh mặt KimKim do PO gửi (lần 2), đã tách nền và cho phép commit (không EXIF). Các ảnh gốc khác (một ảnh có GPS) không đưa vào repo.",
+  "assets": [
+    { "id": "mascot.portrait", "file": "src/brand/kimkim.png", "size": "240x352", "background": "trong suốt (tách từ nền xanh)", "alt": "KimKim", "license": "ảnh riêng của chủ dự án, dùng cho app", "status": "photo-approved" },
+    { "id": "mascot.avatar", "file": "src/brand/kimkim-avatar.png", "size": "200x200", "background": "trong suốt, cả đầu trong vòng tròn", "alt": "", "license": "phái sinh từ mascot.portrait", "status": "photo-approved" },
+    { "id": "app-icon", "file": "public/icon-192.png, public/icon-512.png, public/icon-maskable-512.png, public/apple-touch-icon.png, public/favicon-64.png", "background": "gradient #6A3DFF→#FF3D8B", "status": "photo-approved" },
+    { "id": "expressions.6", "file": null, "status": "missing" },
+    { "id": "character-sheet", "file": null, "status": "missing" },
+    { "id": "logo", "file": null, "status": "missing" },
+    { "id": "motion", "file": null, "status": "missing" }
+  ]
+}

@@ -14,10 +14,13 @@ import '@fontsource/be-vietnam-pro/latin-600.css'
 import '@fontsource/be-vietnam-pro/vietnamese-600.css'
 import '@fontsource/be-vietnam-pro/latin-700.css'
 import '@fontsource/be-vietnam-pro/vietnamese-700.css'
+import '@fontsource/be-vietnam-pro/latin-800.css'
+import '@fontsource/be-vietnam-pro/vietnamese-800.css'
 import './design-system/tokens.css'
 import './design-system/components.css'
 import './pages/pages.css'
 import './design-system/nepviet.css'
+import './design-system/theme.css'
 import App from './App'
 
 createRoot(document.getElementById('root')!).render(

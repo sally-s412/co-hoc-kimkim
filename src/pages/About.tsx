@@ -11,6 +11,7 @@ import { BAZI_METHOD } from '../engines/bazi'
 import { TUVI_METHOD } from '../engines/tuviMethod'
 import { ICHING_METHOD } from '../engines/iching'
 import { ALMANAC_METHOD } from '../engines/almanac'
+import { INSIGHT_METHOD, RULESET_VERSION } from '../insight/engine'
 
 export function GlossaryPage() {
   const [q, setQ] = useState('')
@@ -69,6 +70,7 @@ export function AboutPage() {
           <MethodBox method={TUVI_METHOD} extra={TUVI_METHOD.conventions} />
           <MethodBox method={ICHING_METHOD} />
           <MethodBox method={ALMANAC_METHOD} />
+          <MethodBox method={INSIGHT_METHOD} extra={[`Quy tắc ${RULESET_VERSION}. Thông điệp ổn định trong cùng kỳ; đổi hồ sơ, múi giờ hoặc phiên bản thì tính lại.`]} />
         </div>
         <Disclosure title="Nội dung diễn giải">
           <p className="small">Lời diễn giải sao Tử Vi, nhật chủ, 64 quẻ, bộ 24 quẻ xăm (thơ lục bát) và bài đọc văn hoá do KimKim biên soạn mới. Không sao chép lời bình của sách hay ứng dụng khác. Mục "KimKim giải thích thêm" là nội dung soạn sẵn. Câu trả lời của KimKim AI luôn được gắn nhãn "Diễn giải AI", tách riêng khỏi dữ liệu tính toán và nội dung biên soạn.</p>
@@ -123,7 +125,8 @@ function PrivacySection() {
     <section className="panel reading" style={{ marginTop: 16 }} aria-labelledby="privacy">
       <h2 id="privacy" style={{ fontSize: '1.2rem' }}>Quyền riêng tư & dữ liệu</h2>
       <ul className="small">
-        <li><b>Hồ sơ, Sổ tay, quẻ đã gieo</b> lưu trong bộ nhớ của trình duyệt trên thiết bị này (localStorage). Không có tài khoản, không đồng bộ, không gửi lên máy chủ.</li>
+        <li><b>Hồ sơ, Sổ tay, quẻ đã gieo</b> lưu trong bộ nhớ của trình duyệt trên thiết bị này (localStorage). Không có tài khoản. Mặc định không gửi lên máy chủ.</li>
+        <li><b>Đồng bộ nhiều máy (tuỳ chọn, tắt sẵn).</b> Khi bật, hồ sơ, Sổ tay, múi giờ và hồ sơ chính được mã hoá AES-256-GCM ngay trên máy bằng khoá dẫn xuất từ mã đồng bộ của bạn, rồi mới gửi lên. Máy chủ chỉ giữ bản mã hoá và không có khoá giải mã. Ai có mã đồng bộ đều đọc được dữ liệu — hãy giữ mã như mật khẩu. Bạn có thể xoá bản trên máy chủ bất cứ lúc nào (Của tôi › Đồng bộ).</li>
         <li><b>Tính toán</b> (âm lịch, Bát Tự, Tử Vi, Kinh Dịch, chọn ngày) chạy ngay trên thiết bị.</li>
         <li><b>KimKim AI</b> là ngoại lệ: khi bạn hỏi, câu hỏi và dữ liệu cần thiết được gửi qua máy chủ KimKim tới Google Gemini API (gói miễn phí). Theo bảng giá Gemini API, dữ liệu ở gói miễn phí có thể được Google dùng để cải thiện sản phẩm và có thể được người của Google xem xét. Hồ sơ ngày sinh chỉ được gửi khi bạn bật chia sẻ cho từng hồ sơ; tên thật không được gửi. Máy chủ KimKim không ghi lại nội dung hỏi đáp. Khi hết hạn mức miễn phí, app chuyển về phần giải thích soạn sẵn. Hội thoại AI chỉ giữ trong tab đang mở, không tự lưu và không tự đưa vào ảnh chia sẻ.</li>
         <li><b>Ảnh chia sẻ</b> mặc định ẩn tên, ngày giờ sinh và câu hỏi riêng; bạn xem trước đúng nội dung trước khi tải. KimKim không tạo đường dẫn kết quả công khai.</li>

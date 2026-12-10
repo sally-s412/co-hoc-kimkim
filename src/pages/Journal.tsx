@@ -117,7 +117,7 @@ export function JournalEntryPage() {
       </PageHead>
       {st !== 'ok' && <Notice tone="son">{st === 'changed' ? 'Hồ sơ dùng cho kết quả này đã được sửa sau khi lưu. Nội dung bên dưới có thể không còn đúng.' : 'Hồ sơ dùng cho kết quả này đã bị xoá.'}{e.link && st === 'changed' && <> <Link to={e.link}>Tính lại với hồ sơ mới</Link>.</>}</Notice>}
       <article className="panel reading" style={{ marginTop: 12 }}>
-        {e.kind === 'iching' && typeof e.data?.primary === 'number' && (
+        {(e.kind === 'iching' || e.kind === 'maihoa') && typeof e.data?.primary === 'number' && (
           <div style={{ display: 'flex', gap: 24, marginBottom: 12 }}>
             <HexagramFigure lines={linesOfHexagram(e.data.primary as number)} moving={(e.data.moving as number[]) ?? []} size="sm" label="Quẻ chủ" />
             {typeof e.data?.resulting === 'number' && <HexagramFigure lines={linesOfHexagram(e.data.resulting as number)} size="sm" label="Quẻ biến" />}

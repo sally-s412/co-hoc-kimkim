@@ -22,14 +22,16 @@ export const API_BASE = RAW_BASE
 let healthCache: { at: number; configured: boolean; reachable: boolean } | null = null
 /** Máy chủ AI có sẵn sàng không? (lưu tạm 60 giây) */
 export async function aiStatus(force = false): Promise<'ready' | 'unconfigured' | 'unreachable'> {
-  if (!API_BASE && import.meta.env.PROD) return 'unconfigured'
   if (!force && healthCache && Date.now() - healthCache.at < 60000) return healthCache.reachable ? (healthCache.configured ? 'ready' : 'unconfigured') : 'unreachable'
+  // Không có VITE_KIMKIM_API → gọi cùng tên miền (vd. Vercel: app và /api chung địa chỉ).
+  // Nơi chỉ có trang tĩnh trả về HTML thay vì JSON → coi như chưa cấu hình.
   try {
     const ac = new AbortController()
     const t = setTimeout(() => ac.abort(), 8000)
-    const r = await fetch(`${API_BASE}/api/kimkim/health`, { signal: ac.signal })
+    const r = await fetch(`${API_BASE}/api/kimkim/health`, { signal: ac.signal, cache: 'no-store' })
     clearTimeout(t)
-    const j = (await r.json()) as { configured?: boolean }
+    const isJson = r.ok && (r.headers.get('content-type') ?? '').includes('application/json')
+    const j = isJson ? ((await r.json()) as { configured?: boolean }) : {}
     healthCache = { at: Date.now(), configured: Boolean(j.configured), reachable: true }
   } catch {
     healthCache = { at: Date.now(), configured: false, reachable: false }
