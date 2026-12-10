@@ -1,34 +1,39 @@
-/* ——— KimKim · Contemporary Mystic (đề xuất, chưa PO duyệt) ———
-   Lớp token cuối cùng: ánh xạ lại biến của "Nếp Việt" sang bảng màu mới, có light/dark.
-   Cặp màu chữ/nền đã kiểm tra tương phản (xem docs/DESIGN_DIRECTION.md). */
+/* ——— KimKim · "Neon Mystic" — Gen Z, sáng tạo, năng động ———
+   Tím điện + hồng neon + điểm xanh chanh. Lớp token cuối: ánh xạ lại biến "Nếp Việt" cũ, có light/dark.
+   Mọi cặp chữ/nền đạt WCAG AA (xem docs/DESIGN_DIRECTION.md). */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #f7f8fc;
+  --bg: #fafaff;
   --surface: #ffffff;
-  --surface-2: #eef0f8;
-  --text: #17213d;
-  --text-2: #424b6b;
-  --text-3: #5b6484;
-  --primary: #5556d9;
-  --primary-deep: #3f40b8;
-  --primary-tint: #ebebfd;
-  --accent: #c59b5a;
-  --accent-text: #7f5d22;
-  --accent-tint: #f6eddc;
-  --good: #1d7a5f;
-  --good-tint: #e2f3ec;
-  --care: #b0463a;
-  --care-tint: #fbe9e6;
-  --glass: rgba(255, 255, 255, 0.72);
-  --hairline: #dfe3ef;
-  --hairline-strong: #c4cadd;
-  --glow: radial-gradient(120% 80% at 10% -10%, #e9e8ff 0, transparent 55%), radial-gradient(90% 60% at 110% 0%, #fbefdc 0, transparent 50%);
+  --surface-2: #f1efff;
+  --text: #0e0b1f;
+  --text-2: #45415e;
+  --text-3: #67637f;
+  --primary: #6a3dff;
+  --primary-deep: #4b1fe0;
+  --primary-tint: #eee8ff;
+  --pink: #ff3d8b;
+  --lime: #c6ff3d;
+  --lime-text: #1a2600;
+  --accent: #ff3d8b;
+  --accent-text: #b3165a;
+  --accent-tint: #ffe6f0;
+  --good: #047857;
+  --good-tint: #dcf7ec;
+  --care: #c42b31;
+  --care-tint: #ffe8e8;
+  --glass: rgba(255, 255, 255, 0.7);
+  --hairline: #e6e2f7;
+  --hairline-strong: #cdc6ee;
+  --grad: linear-gradient(135deg, #5b2bea 0%, #9d1fd6 52%, #d81b6a 100%);
+  --grad-soft: linear-gradient(135deg, #eee8ff 0%, #ffe6f0 100%);
+  --glow: radial-gradient(60% 40% at 0% 0%, rgba(106, 61, 255, 0.16) 0, transparent 70%), radial-gradient(50% 35% at 100% 4%, rgba(255, 61, 139, 0.13) 0, transparent 70%), radial-gradient(40% 30% at 60% 0%, rgba(198, 255, 61, 0.16) 0, transparent 70%);
 
   /* ánh xạ biến cũ */
   --paper: var(--bg);
   --paper-2: var(--surface-2);
-  --paper-3: #e3e6f2;
+  --paper-3: #e6e1ff;
   --card: var(--surface);
   --do: var(--surface);
   --ink: var(--text);
@@ -41,55 +46,58 @@
   --son-deep: var(--primary-deep);
   --son-tint: var(--primary-tint);
   --ngoc: var(--good);
-  --ngoc-deep: #14604a;
+  --ngoc-deep: #035c43;
   --ngoc-tint: var(--good-tint);
   --dong: var(--accent);
   --dong-text: var(--accent-text);
   --dong-tint: var(--accent-tint);
 
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', Roboto, system-ui, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Be Vietnam Pro', 'Segoe UI', Roboto, system-ui, sans-serif;
-  --font-voice: 'Noto Serif', Georgia, serif;
-  --r-1: 8px;
-  --r-2: 16px;
-  --r-3: 24px;
-  --shadow-1: 0 1px 2px rgba(23, 33, 61, 0.05), 0 4px 16px rgba(23, 33, 61, 0.05);
-  --shadow-2: 0 18px 40px rgba(23, 33, 61, 0.16);
-  --dur: 220ms;
+  --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+  --font-display: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+  --font-voice: var(--font-display);
+  --r-1: 10px;
+  --r-2: 18px;
+  --r-3: 28px;
+  --shadow-1: 0 1px 2px rgba(40, 20, 120, 0.06), 0 8px 24px rgba(40, 20, 120, 0.07);
+  --shadow-2: 0 20px 48px rgba(40, 20, 120, 0.2);
+  --dur: 200ms;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0d1224;
-  --surface: #171f36;
-  --surface-2: #1f2844;
-  --text: #f2f4ff;
-  --text-2: #c3c9e3;
-  --text-3: #9ea6c6;
-  --primary: #9a9bff;
-  --primary-deep: #b9baff;
-  --primary-tint: #262a5c;
-  --accent: #d8b177;
-  --accent-text: #e3c28f;
-  --accent-tint: #2d2a2a;
-  --good: #6fd1ae;
-  --good-tint: #133a33;
-  --care: #ff9b8d;
-  --care-tint: #3d2026;
-  --glass: rgba(23, 31, 54, 0.78);
-  --hairline: #2a3454;
-  --hairline-strong: #3c4870;
-  --glow: radial-gradient(120% 80% at 10% -10%, #1d2150 0, transparent 55%), radial-gradient(90% 60% at 110% 0%, #2a2134 0, transparent 50%);
-  --paper-3: #253055;
-  --ngoc-deep: #8fe0c3;
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
-  --shadow-2: 0 18px 40px rgba(0, 0, 0, 0.5);
+  --bg: #0b0a14;
+  --surface: #16141f;
+  --surface-2: #211e2e;
+  --text: #f6f4ff;
+  --text-2: #c9c4de;
+  --text-3: #a29cbb;
+  --primary: #a98bff;
+  --primary-deep: #c7b5ff;
+  --primary-tint: #2a2150;
+  --pink: #ff6fae;
+  --lime: #d4ff5c;
+  --accent: #ff6fae;
+  --accent-text: #ff8fc0;
+  --accent-tint: #3a1a2b;
+  --good: #3ddc97;
+  --good-tint: #10301f;
+  --care: #ff7a7f;
+  --care-tint: #3a1619;
+  --glass: rgba(22, 20, 31, 0.74);
+  --hairline: #2b2740;
+  --hairline-strong: #3d3858;
+  --grad-soft: linear-gradient(135deg, #2a2150 0%, #3a1a2b 100%);
+  --glow: radial-gradient(60% 40% at 0% 0%, rgba(106, 61, 255, 0.28) 0, transparent 70%), radial-gradient(50% 35% at 100% 4%, rgba(255, 61, 139, 0.18) 0, transparent 70%), radial-gradient(40% 30% at 60% 0%, rgba(198, 255, 61, 0.07) 0, transparent 70%);
+  --paper-3: #2c2842;
+  --ngoc-deep: #7ff0bf;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 20px 48px rgba(0, 0, 0, 0.55);
 }
 
 html { background: var(--bg); }
 body { background: var(--bg) var(--glow) no-repeat; background-attachment: scroll; color: var(--text); font-family: var(--font-sans); }
-h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.015em; }
-h1 { letter-spacing: -0.025em; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.025em; }
+h1 { letter-spacing: -0.035em; }
 .brand-name { font-family: var(--font-display); letter-spacing: -0.01em; }
 a { color: var(--primary); }
 :focus-visible { outline-color: var(--primary); }
@@ -138,7 +146,6 @@ input, select, textarea { background: var(--surface); color: var(--text); }
 .mascot { display: inline-grid; place-items: center; border-radius: 50%; overflow: hidden; flex: none; background: var(--accent-tint); }
 .mascot img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 .mascot-ring { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--accent); }
-.mascot-missing { border: 1.5px dashed var(--hairline-strong); background: var(--surface-2); }
 .mascot-ph { font-size: 0.7em; font-weight: 700; color: var(--text-3); letter-spacing: 0.04em; }
 
 /* ——— Hôm nay ——— */
@@ -259,3 +266,54 @@ input, select, textarea { background: var(--surface); color: var(--text); }
 .hero-art { background: var(--surface-2); }
 .day-slip-lunar { background: var(--surface); }
 .entry b { font-family: var(--font-display); }
+
+
+/* ——— Lớp "vibe" Gen Z ——— */
+body { background-attachment: fixed; }
+.btn-primary { background: var(--grad); color: #fff; box-shadow: 0 8px 20px rgba(106, 61, 255, 0.28); }
+:root[data-theme='dark'] .btn-primary { color: #fff; }
+.btn-primary:hover { filter: brightness(1.06); }
+.mascot { background: var(--grad-soft); }
+.mascot img { object-fit: contain; object-position: 50% 100%; }
+.mascot-ring { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
+.brand-name small { color: var(--accent-text); font-weight: 700; }
+.eyebrow { color: var(--accent-text); letter-spacing: 0.08em; font-weight: 800; }
+.section-title { font-weight: 800; }
+.section-title::after { background: linear-gradient(90deg, var(--primary), transparent); opacity: 0.35; }
+.bottom-nav a.active, .bottom-nav a[aria-current='page'] { color: var(--primary); font-weight: 700; }
+.bottom-nav a.active .nav-ico, .bottom-nav a[aria-current='page'] .nav-ico { background: var(--grad); color: #fff; box-shadow: 0 6px 16px rgba(106, 61, 255, 0.3); }
+.side-nav a.nav-link.active, .side-nav a.nav-link[aria-current='page'] { background: var(--grad); color: #fff; box-shadow: 0 8px 20px rgba(106, 61, 255, 0.25); }
+.side-nav a.nav-link.active svg, .side-nav a.nav-link[aria-current='page'] svg { color: #fff; }
+.chip[aria-pressed='true'], .segmented button[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.badge { border-radius: 999px; font-weight: 700; }
+.badge-demo { background: var(--lime); color: var(--lime-text); }
+
+/* Thẻ Lời tiên sinh: phần đầu nền gradient */
+.word { padding: 0; }
+.word::before { display: none; }
+.word-hero { position: relative; overflow: hidden; padding: 18px 18px 20px; background: var(--grad); color: #fff; }
+.word-hero::after { content: ''; position: absolute; width: 180px; height: 180px; right: -60px; top: -70px; border-radius: 50%; background: radial-gradient(circle, rgba(198, 255, 61, 0.55), transparent 65%); pointer-events: none; }
+.word-hero .word-kicker { color: rgba(255, 255, 255, 0.92); }
+.word-hero h2 { color: #fff; font-size: clamp(1.45rem, 1.2rem + 1.2vw, 1.9rem); margin: 12px 0 8px; position: relative; z-index: 1; }
+.word-hero .word-msg { color: #fff; font-style: normal; font-weight: 500; font-size: 1.06rem; margin: 0; position: relative; z-index: 1; }
+.word-body { padding: 16px 18px 18px; }
+.dd { border-radius: var(--r-2); }
+.reflect { background: var(--grad-soft); }
+.tool-grid a { border-radius: var(--r-2); }
+.tool-grid a:hover { border-color: var(--primary); }
+.tool-grid svg { color: var(--primary); }
+.cal-num { background: var(--lime); color: var(--lime-text); }
+.week-strip a.today { outline: 0; background: var(--grad); color: #fff; }
+.today-head h1 { font-size: clamp(1.7rem, 1.3rem + 1.8vw, 2.3rem); }
+
+/* Chiêm tinh */
+.astro-hero { display: grid; gap: 16px; justify-items: center; padding: 18px; border-radius: var(--r-3); background: var(--surface); border: 1px solid var(--hairline); box-shadow: var(--shadow-1); }
+.wheel { width: 100%; max-width: 380px; height: auto; }
+.wheel text { font-family: 'Segoe UI Symbol', 'Apple Symbols', 'Noto Sans Symbols', 'DejaVu Sans', sans-serif; }
+.big3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.big3-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 12px 6px; border-radius: var(--r-2); background: var(--grad-soft); }
+.big3-item b { font-size: 1rem; }
+.big3-item small { font-size: 0.75rem; color: var(--text-2); line-height: 1.3; }
+.big3-glyph { font-size: 1.6rem; line-height: 1; color: var(--primary); font-family: 'Segoe UI Symbol', 'Apple Symbols', 'Noto Sans Symbols', 'DejaVu Sans', sans-serif; }
+.planet-glyph { width: 28px; text-align: center; font-size: 1.3rem; color: var(--primary); flex: none; font-family: 'Segoe UI Symbol', 'Apple Symbols', 'Noto Sans Symbols', 'DejaVu Sans', sans-serif; }
+.hl-neutral .hl-dot { background: var(--primary); }

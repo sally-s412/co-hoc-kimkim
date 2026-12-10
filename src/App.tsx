@@ -14,6 +14,7 @@ import { ProfileEditor, ProfileList } from './pages/Profiles'
 const TuviPage = lazy(() => import('./pages/Tuvi'))
 import BaziPage from './pages/Bazi'
 import CompatPage from './pages/Compat'
+const ChiemTinhPage = lazy(() => import('./pages/ChiemTinh'))
 import { CalendarPage, ConvertPage } from './pages/Calendar'
 import ChonNgayPage from './pages/ChonNgay'
 import { JournalEntryPage, JournalPage } from './pages/Journal'
@@ -55,7 +56,7 @@ function Shell({ children }: { children: ReactNode }) {
   const ai = useAssistant()
   useApplyTheme()
   const tab = tabOf(pathname)
-  const wide = /^\/(la-so\/(tu-vi|bat-tu|tuong-hop)|lich$|lich\/chon-ngay|kham-pha\/kinh-dich\/thu-vien)/.test(pathname) || pathname === '/' || pathname.startsWith('/van-trinh')
+  const wide = /^\/(la-so\/(tu-vi|bat-tu|tuong-hop|chiem-tinh)|lich$|lich\/chon-ngay|kham-pha\/kinh-dich\/thu-vien)/.test(pathname) || pathname === '/' || pathname.startsWith('/van-trinh')
   const panelOpen = ai.open && ai.isDesktop && pathname !== '/kimkim'
   return (
     <div className={`shell ${panelOpen ? 'with-ai' : ''}`}>
@@ -138,6 +139,7 @@ export default function App() {
             <Route path="/la-so/tu-vi" element={<Suspense fallback={<div className="empty"><div className="spinner" style={{ margin: '0 auto' }} /><p>Đang mở bộ an sao…</p></div>}><TuviPage /></Suspense>} />
             <Route path="/la-so/bat-tu" element={<BaziPage />} />
             <Route path="/la-so/tuong-hop" element={<CompatPage />} />
+            <Route path="/la-so/chiem-tinh" element={<Suspense fallback={<div className="empty"><div className="spinner" style={{ margin: '0 auto' }} /><p>Đang tính vị trí các hành tinh…</p></div>}><ChiemTinhPage /></Suspense>} />
             <Route path="/lich" element={<CalendarPage />} />
             <Route path="/lich/doi-ngay" element={<ConvertPage />} />
             <Route path="/lich/chon-ngay" element={<ChonNgayPage />} />

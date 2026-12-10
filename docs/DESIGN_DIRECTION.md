@@ -1,34 +1,37 @@
-# Design direction — Contemporary Mystic (ĐỀ XUẤT, chưa PO duyệt)
+# Design direction — Neon Mystic (v2, theo góp ý PO 10/12/2026)
 
-Slogan đề xuất: **Hiểu mình. Thuận thời.** (đang hiển thị ở thanh bên desktop — có thể đổi).
+Slogan (PO giữ): **Hiểu mình. Thuận thời.**
+
+PO nhận xét bản v1 "Contemporary Mystic" (chàm/vàng đồng, serif) "vẫn quê" → v2 chuyển sang hướng **hiện đại, năng động, Gen Z**: tím điện + hồng neon + điểm nhấn lime, gradient đậm ở thẻ chính, chữ sans đậm.
 
 ## Nguyên tắc
 - Một vùng thị giác chủ đạo mỗi màn: ở Hôm nay/Vận trình đó là thẻ **Lời tiên sinh**.
 - Nền thoáng, ánh sáng mềm (hai vầng gradient rất nhạt ở nền), bề mặt trắng/khối xanh đêm, bo 16–24px.
 - Yếu tố Việt qua nhân vật, giọng "ta – bạn", nội dung; **không** dựng đình chùa lên mọi màn — dải minh hoạ "Nếp Việt" cũ ở đầu trang đã ẩn (vẫn giữ trong mã, dùng lại được).
 - Glass chỉ ở topbar/tab bar, có fallback nền đặc khi không hỗ trợ `backdrop-filter`.
-- Lời tiên sinh dùng serif nghiêng (Noto Serif, đủ dấu Việt) như "giọng nói"; còn lại là sans hệ thống (SF trên iOS, fallback Be Vietnam Pro).
+- Một font: **Be Vietnam Pro** (đủ dấu Việt), tiêu đề weight 800, không còn serif.
+- Thẻ Lời tiên sinh: đầu thẻ `.word-hero` gradient tím→hồng chữ trắng + quầng lime; thân `.word-body` nền surface. Nút chính gradient; tab đang chọn là "pill" gradient; hôm nay trong dải tuần tô gradient.
 
 ## Token (`src/design-system/theme.css`)
 | Token | Light | Dark |
 |---|---|---|
-| bg | #F7F8FC | #0D1224 |
-| surface | #FFFFFF | #171F36 |
-| text | #17213D | #F2F4FF |
-| text-2 / text-3 | #424B6B / #5B6484 | #C3C9E3 / #9EA6C6 |
-| primary | #5556D9 | #9A9BFF (sáng hơn để đạt tương phản trên nền tối) |
-| accent | #C59B5A (trang trí), chữ #7F5D22 | #D8B177, chữ #E3C28F |
-| good / care | #1D7A5F / #B0463A | #6FD1AE / #FF9B8D |
+| bg / surface / surface-2 | #FAFAFF / #FFFFFF / #F1EFFF | #0B0A14 / #16141F / #211E2E |
+| text / text-2 / text-3 | #0E0B1F / #45415E / #67637F | #F6F4FF / #C9C4DE / #A29CBB |
+| primary (tím điện) | #6A3DFF (deep #4B1FE0) | #A98BFF |
+| pink (accent) | #FF3D8B, chữ #B3165A | #FF6FAE |
+| lime (điểm nhấn) | #C6FF3D, chữ trên lime #1A2600 | #D4FF5C |
+| good / care | #047857 / #C42B31 | #3DDC97 / #FF7A7F |
+| --grad | linear-gradient(135deg, #5B2BEA, #9D1FD6, #D81B6A) | như light |
 
 Biến cũ (`--paper`, `--ink`, `--son`…) được ánh xạ sang token mới, nên mọi màn cũ đổi theo mà không phải viết lại.
 
 ### Tương phản đã kiểm (WCAG AA ≥ 4.5)
-Light: text/bg 14.98 · text-2/bg 8.08 · text-3/surface 5.83 · primary/surface 5.65 · chữ trắng trên nút primary 5.65 · accent-text/accent-tint 5.17 · good/good-tint 4.56 · care/care-tint 4.73.
-Dark: text/bg 16.97 · text-2/surface 9.94 · text-3/surface 6.79 · primary/surface 6.62 · nền tối trên nút primary 7.53 · good/tint 6.79 · care/tint 7.21 · primary/primary-tint 5.42.
+Light: text/bg 18.58 · primary/surface 5.64 · chữ trắng trên primary 5.64 · accent-text/tint 5.61 · good/tint 4.85 · care/tint 4.81 · chữ trên lime 13.45 · chữ trắng trên 3 điểm dừng gradient 7.05 / 5.83 / 4.90.
+Dark: text/bg 18.08 · primary/surface 6.78 · good/tint 8.11 · care/tint 6.37.
 
 ## Kiến trúc thông tin
 Tab: **Hôm nay · Vận trình · Khám phá · Gieo quẻ · Của tôi**. Desktop ≥960px dùng thanh bên (không kéo giãn màn điện thoại); Home/Vận trình dùng 2 cột.
-- Khám phá: Tử Vi, Bát Tự, Tương hợp, (Chiêm tinh — "chưa hỗ trợ"), Lịch âm, Đổi ngày, Chọn ngày, Thư viện, Thuật ngữ.
+- Khám phá: Tử Vi, Bát Tự, Tương hợp, Chiêm tinh (Tropical · Placidus), Lịch âm, Đổi ngày, Chọn ngày, Thư viện, Thuật ngữ.
 - Gieo quẻ: Kinh Dịch, Xin xăm, (Mai Hoa — "chưa hỗ trợ"), lịch sử gieo.
 - Của tôi: hồ sơ, hồ sơ chính, nhật ký, giao diện, múi giờ, riêng tư, giới thiệu nhân vật.
 - "Hỏi KimKim" ở topbar (mobile) / thanh bên (desktop), theo ngữ cảnh màn — không có nút nổi, không tab thứ sáu.

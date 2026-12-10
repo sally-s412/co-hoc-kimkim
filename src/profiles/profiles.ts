@@ -22,6 +22,8 @@ export interface Profile {
   placeId: string
   customTimeZone?: string
   customLongitude?: number
+  /** vĩ độ nơi sinh khi chọn 'Nơi khác' (chiêm tinh cần để tính cung nhà) */
+  customLatitude?: number
   sex?: 'male' | 'female'
   trueSolarTime?: boolean
   revision: number
@@ -68,6 +70,7 @@ export interface Resolved {
   zodiacBranch: string
   timeZone: string
   longitude?: number
+  latitude?: number
   placeName: string
   /** giờ đại diện để tính (null khi không rõ) */
   hour: number | null
@@ -91,10 +94,11 @@ export function resolveProfile(p: Profile): Resolved {
   const place = placeById(p.placeId)
   const timeZone = place?.timeZone ?? p.customTimeZone ?? 'Asia/Ho_Chi_Minh'
   const longitude = place?.longitude ?? p.customLongitude
+  const latitude = place?.latitude ?? p.customLatitude
   const placeName = place?.name ?? (p.customTimeZone ? `Nơi khác (${p.customTimeZone})` : 'Chưa rõ')
   let solar = { y: p.y, m: p.m, d: p.d }
   let lunar: Resolved['lunar']
-  const base = { timeZone, longitude, placeName }
+  const base = { timeZone, longitude, latitude, placeName }
   if (p.calendar === 'lunar') {
     const s = lunarToSolar(p.d, p.m, p.y, p.lunarLeap)
     if (!s) {

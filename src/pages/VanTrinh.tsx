@@ -53,11 +53,13 @@ export default function VanTrinhPage() {
       <div>
         <header className="today-head"><Mascot size={52} mood="think" label="Kim Kim tiên sinh" /><div><h1>Vận trình</h1><div className="sub">Ngày · tuần · tháng theo hồ sơ của bạn</div></div></header>
         <section className="word">
-          <h2>Ta cần ngày sinh của bạn</h2>
+          <div className="word-hero"><h2>Ta cần ngày sinh của bạn</h2></div>
+          <div className="word-body">
           <p>Vận trình được tính từ nhật chủ Bát Tự trong hồ sơ. Không có hồ sơ, ta không viết lời luận giả.</p>
           <div className="btn-row">
             <Link className="btn btn-primary" to="/la-so/ho-so/moi?next=%2Fvan-trinh">Tạo hồ sơ</Link>
             <Link className="btn btn-ghost" to="/van-trinh?p=sample-an">Xem thử hồ sơ mẫu</Link>
+          </div>
           </div>
         </section>
       </div>

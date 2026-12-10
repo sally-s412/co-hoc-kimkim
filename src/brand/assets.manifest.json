@@ -1,15 +1,13 @@
 {
   "character": "Kim Kim tiên sinh",
   "updated": "2026-12-10",
-  "note": "Bộ minh hoạ chính thức chưa có. Ảnh gốc là ảnh riêng, đặt trong src/brand/local/ (gitignore), không phát hành trong repo công khai.",
+  "note": "Ảnh KimKim cắt nền do PO chọn và cho phép commit (không EXIF). Các ảnh gốc khác (một ảnh có GPS) không đưa vào repo.",
   "assets": [
-    { "id": "mascot.smile", "file": "src/brand/local/smile.jpg", "size": "320x320", "background": "ảnh gốc (sofa/thảm)", "alt": "", "license": "ảnh riêng của chủ dự án", "status": "temporary-photo-local-only" },
-    { "id": "mascot.think", "file": "src/brand/local/think.jpg", "size": "320x320", "background": "ảnh gốc", "alt": "", "license": "ảnh riêng của chủ dự án", "status": "temporary-photo-local-only" },
-    { "id": "mascot.wink", "file": "src/brand/local/wink.jpg", "size": "320x320", "background": "ảnh gốc", "alt": "", "license": "ảnh riêng của chủ dự án", "status": "temporary-photo-local-only" },
-    { "id": "mascot.portrait", "file": "src/brand/local/portrait.png", "size": "283x360", "background": "trong suốt", "alt": "Ảnh KimKim (ảnh gốc, dùng tạm)", "license": "ảnh riêng của chủ dự án", "status": "temporary-photo-local-only" },
-    { "id": "character-sheet", "file": null, "status": "missing" },
+    { "id": "mascot.portrait", "file": "src/brand/kimkim.png", "size": "283x360", "background": "trong suốt", "alt": "KimKim", "license": "ảnh riêng của chủ dự án, dùng cho app", "status": "photo-approved" },
+    { "id": "mascot.avatar", "file": "src/brand/kimkim-avatar.png", "size": "340x340", "background": "trong suốt, mép trái làm mờ", "alt": "", "license": "phái sinh từ mascot.portrait", "status": "photo-approved" },
+    { "id": "app-icon", "file": "public/icon-192.png, public/icon-512.png, public/icon-maskable-512.png, public/apple-touch-icon.png, public/favicon-64.png", "background": "gradient #6A3DFF→#FF3D8B", "status": "photo-approved" },
     { "id": "expressions.6", "file": null, "status": "missing" },
-    { "id": "app-icon", "file": "public/icon.svg, public/icon-192.png, public/icon-512.png", "status": "legacy-seal-pending-replacement" },
+    { "id": "character-sheet", "file": null, "status": "missing" },
     { "id": "logo", "file": null, "status": "missing" },
     { "id": "motion", "file": null, "status": "missing" }
   ]

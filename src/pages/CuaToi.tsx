@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Mascot } from '../brand/Mascot'
-import { MASCOT_STATUS, mascotPortrait } from '../brand/mascotAssets'
+import { mascotPortrait } from '../brand/mascotAssets'
 import { IcBook, IcChart, IcGlossary, IcInfo, IcNext, IcPerson, IcPlus } from '../design-system/icons'
 import { TZ_OPTIONS, useSettings, type ThemePref } from '../lib/settings'
 import { profileLabel, profileSummary } from '../profiles/profiles'
@@ -96,11 +96,11 @@ export default function CuaToiPage() {
       <div className="group-title">Kim Kim tiên sinh</div>
       <div className="group">
         <div className="row mascot-intro" style={{ cursor: 'default' }}>
-          {mascotPortrait ? <img src={mascotPortrait} alt="Ảnh KimKim (ảnh gốc, dùng tạm)" /> : <Mascot size={96} />}
+          <img src={mascotPortrait} alt="Chú chó KimKim — Kim Kim tiên sinh" />
           <span className="small">
             Kim Kim tiên sinh là chú chó KimKim thật — tai to dựng đứng, lông nâu vàng, nếp trán suy tư và cái nháy mắt hóm hỉnh.
             <br />
-            <b>Trạng thái hình ảnh:</b> {MASCOT_STATUS === 'temporary-photo' ? 'đang dùng ảnh gốc tạm thời; bộ minh hoạ 2.5D chính thức chưa được tạo.' : 'chưa có asset nhân vật trong bản dựng này (ảnh gốc không đưa lên kho mã công khai).'}
+            <b>Hình ảnh:</b> ảnh thật của KimKim (cắt nền). Bộ biểu cảm minh hoạ riêng có thể bổ sung sau.
           </span>
         </div>
       </div>

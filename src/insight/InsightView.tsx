@@ -30,11 +30,15 @@ export function WordCard({ insight, profile, kicker, compact }: { insight: Insig
   if (insight.status === 'unavailable') {
     return (
       <section className="word" aria-labelledby={`w-${insight.id}`}>
-        <div className="word-kicker"><Mascot size={30} mood="think" /> {kicker ?? PERIOD_KICKER[insight.period]}</div>
-        <h2 id={`w-${insight.id}`}>{insight.title}</h2>
-        <p>{insight.message}</p>
-        <p className="small muted">{insight.limitations.join(' ')}</p>
-        <Link className="btn btn-secondary btn-sm" to={`/la-so/ho-so/${profile.id}/sua`}>Sửa hồ sơ</Link>
+        <div className="word-hero">
+          <div className="word-kicker"><Mascot size={30} mood="think" /> {kicker ?? PERIOD_KICKER[insight.period]}</div>
+          <h2 id={`w-${insight.id}`}>{insight.title}</h2>
+          <p className="word-msg">{insight.message}</p>
+        </div>
+        <div className="word-body">
+          <p className="small muted">{insight.limitations.join(' ')}</p>
+          <Link className="btn btn-secondary btn-sm" to={`/la-so/ho-so/${profile.id}/sua`}>Sửa hồ sơ</Link>
+        </div>
       </section>
     )
   }
@@ -55,11 +59,14 @@ export function WordCard({ insight, profile, kicker, compact }: { insight: Insig
   }
   return (
     <section className="word" aria-labelledby={`w-${insight.id}`}>
-      <div className="word-kicker">
-        <Mascot size={30} mood="smile" /> {kicker ?? PERIOD_KICKER[insight.period]}
+      <div className="word-hero">
+        <div className="word-kicker">
+          <Mascot size={30} mood="smile" /> {kicker ?? PERIOD_KICKER[insight.period]}
+        </div>
+        <h2 id={`w-${insight.id}`}>{insight.title}</h2>
+        <p className="word-msg">“{insight.message}”</p>
       </div>
-      <h2 id={`w-${insight.id}`}>{insight.title}</h2>
-      <p className="word-msg">“{insight.message}”</p>
+      <div className="word-body">
       <div className="dodont">
         <div className="dd dd-do">
           <h3><IcCheck width={18} /> Nên làm</h3>
@@ -119,6 +126,7 @@ export function WordCard({ insight, profile, kicker, compact }: { insight: Insig
           )}
         </div>
       )}
+      </div>
     </section>
   )
 }

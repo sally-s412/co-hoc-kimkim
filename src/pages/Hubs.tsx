@@ -28,10 +28,7 @@ export function ExploreHub() {
         <Entry to="/la-so/tu-vi" icon={<IcStar />} title="Tử Vi" desc="Lá số 12 cung, chạm từng cung để đọc; đọc theo chủ đề." />
         <Entry to="/la-so/bat-tu" icon={<IcPillars />} title="Bát Tự · Tứ Trụ" desc="Bốn trụ, nhật chủ, ngũ hành, thập thần và đại vận." />
         <Entry to="/la-so/tuong-hop" icon={<IcPair />} title="Tương hợp" desc="So hai hồ sơ theo tuổi Can Chi và Bát Tự — từng hệ tách riêng." />
-        <div className="entry" aria-disabled="true" style={{ opacity: 0.75 }}>
-          <span className="entry-ico"><IcSun /></span>
-          <span className="entry-main"><b>Chiêm tinh phương Tây</b><span>Chưa hỗ trợ — cần chọn engine thiên văn (giấy phép) và hệ nhà trước khi làm. Không hiển thị kết quả giả.</span></span>
-        </div>
+        <Entry to="/la-so/chiem-tinh" icon={<IcSun />} title="Chiêm tinh" desc="Bản đồ sao lúc sinh: Mặt Trời, Mặt Trăng, Cung Mọc, 12 nhà Placidus, góc chiếu." />
       </div>
       <div className="group-title">Lịch</div>
       <div className="stack">

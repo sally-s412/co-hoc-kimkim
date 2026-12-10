@@ -61,11 +61,12 @@ Không route cũ nào bị bỏ: `/la-so`, `/lich/hub`, `/kimkim`… vẫn hoạ
 
 1. **Không có Lời tiên sinh/vận hạn cá nhân** — Home chỉ có lời chào xoay vòng theo ngày + Hoàng/Hắc đạo. Không có kỳ tuần/tháng.
 2. **Không có engine vận hạn đã xác thực**: Tử Vi chưa có lưu niên; Bát Tự chưa có dụng thần/lưu niên. → Không thể "luận vận hạn" đầy đủ mà không bịa. Đã chọn lớp tính có định nghĩa rõ: *thập thần lưu nhật/lưu nguyệt + quan hệ địa chi với nhật chi*.
-3. **Mascot** là con dấu SVG "có mắt", không phải chú chó KimKim.
-4. **Chỉ có light mode**, palette giấy dó/son; minh hoạ đình làng lặp ở đầu mọi màn.
+3. **Mascot** là con dấu SVG "có mắt", không phải chú chó KimKim. → *Đã thay bằng ảnh KimKim (đợt 2).*
+4. **Chỉ có light mode**, palette giấy dó/son (→ đợt 2: Neon Mystic light/dark); minh hoạ đình làng lặp ở đầu mọi màn.
 5. **Kiến trúc riêng tư khác brief**: brief yêu cầu đăng nhập, phân quyền theo chủ sở hữu, test A/B qua API. App hiện **không có server dữ liệu** — mọi thứ ở trình duyệt. Vì vậy test "A không đọc được dữ liệu B qua API/ID/cache" **không áp dụng** (không có API dữ liệu); rủi ro chuyển thành: máy dùng chung → cần nút xoá dữ liệu (đã có). Xây backend tài khoản là quyết định lớn (chi phí host DB, bảo mật) — **chưa làm, cần PO quyết** (xem NEXT_SESSION).
 6. Repo **public** → không commit ảnh gốc của KimKim (một ảnh có GPS).
-7. Bundle 1 MB chưa tách chunk (iztro + nội dung).
+7. Chiêm tinh chỉ có mục "chưa hỗ trợ" → *đợt 2: bản đồ sao gốc Tropical/Placidus đã làm.*
+8. Bundle 1 MB chưa tách chunk (iztro + nội dung).
 
 ## 6. Thứ tự sửa đã chọn
 

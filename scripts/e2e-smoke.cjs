@@ -62,6 +62,11 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
   await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(300);
   const last = await p.evaluate(() => { const els = [...document.querySelectorAll('main *')].filter(e => e.offsetParent); const r = els[els.length - 1].getBoundingClientRect(); const nav = document.querySelector('.bottom-nav').getBoundingClientRect(); return [r.bottom, nav.top] });
   ok(last[0] <= last[1] + 1, 'Cuối trang không bị tab bar che (' + last.map(Math.round) + ')');
+  // chiêm tinh
+  await p.goto(B + '#/la-so/chiem-tinh?p=sample-an'); await p.waitForTimeout(1500);
+  ok(await p.locator('.wheel').isVisible() && /Sư Tử/.test(await p.locator('.big3').innerText()), 'Chiêm tinh: vòng bản đồ sao, Mặt Trời Sư Tử (mẫu An)');
+  await p.goto(B + '#/la-so/chiem-tinh?p=sample-chi'); await p.waitForTimeout(1200);
+  ok(await p.getByText(/Chưa rõ giờ sinh: không tính Cung Mọc/).isVisible(), 'Chiêm tinh không rõ giờ: không tính Cung Mọc, có cảnh báo');
   ok(errs.length === 0, 'Không lỗi JS: ' + errs.join(' | '));
   await b.close();
 })();

@@ -1,30 +1,23 @@
 # Kim Kim tiên sinh — Asset brief & trạng thái
 
-## Trạng thái hiện tại: TẠM
-- Bộ minh hoạ 2.5D (character sheet, 6 biểu cảm, app icon, logo) **chưa được tạo** — phiên làm việc này không có công cụ tạo ảnh.
-- Mã nguồn dùng `<Mascot mood="smile|think|wink">` (`src/brand/Mascot.tsx`). Nguồn ảnh lấy từ `src/brand/local/` — **thư mục này bị .gitignore** vì repo đang public và ảnh gốc là ảnh riêng (một ảnh có EXIF GPS).
-  - Có ảnh → avatar tròn dùng ảnh gốc, tooltip ghi "ảnh tạm".
-  - Không có ảnh (clone mới, CI, deploy từ repo) → khung chờ "KK" nét đứt, ghi "Chưa có asset". Không thay bằng emoji/hình chó chung chung.
-- App icon/`public/icon*.{svg,png}` vẫn là con dấu cũ — chờ asset thật.
+## Trạng thái hiện tại: ẢNH THẬT (PO chọn, 10/12/2026)
+- Mascot dùng **ảnh KimKim cắt nền do Sally gửi** (`src/brand/kimkim.png`, 283×360, nền trong suốt, **không EXIF**). File này đã commit vào repo theo quyết định của PO.
+- `src/brand/kimkim-avatar.png`: bản vuông 340px tạo từ ảnh trên (căn đáy, mép trái làm mờ 90px để không bị cắt thẳng) — dùng cho avatar tròn.
+- `<Mascot mood="smile|think|wink">` (`src/brand/Mascot.tsx`) hiện dùng cùng một ảnh cho mọi mood; prop `mood` được giữ để sau này thay bằng bộ biểu cảm.
+- App icon (`public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon-64.png`): nền gradient tím #6A3DFF → hồng #FF3D8B + ảnh KimKim. `public/icon.svg` (con dấu cũ) đã xoá.
+- Các ảnh gốc khác trong bộ bàn giao (IMG_1829/1830/1836 — một ảnh **có EXIF GPS**) **không** được commit. Thư mục `src/brand/local/` đã bỏ.
 
-## Cách bật ảnh tạm trên máy của bạn
-Đặt các file (đã bỏ EXIF, cắt vuông 320px, giữ trọn hai tai) vào `src/brand/local/`:
-`smile.jpg` (IMG_1830 — cười há miệng), `think.jpg` (IMG_1836 — nhìn suy tư), `wink.jpg` (IMG_1829 — nháy mắt), `portrait.png` (IMG_7503 — ảnh cắt nền).
-Nếu muốn ảnh tạm xuất hiện trên bản deploy công khai, cần quyết định chủ động (xoá dòng `src/brand/local/` khỏi `.gitignore`) — không khuyến nghị.
+## Prompt dựng nhân vật 2.5D (nếu muốn bộ minh hoạ sau này)
+Xem `02_Kim_Kim_Tien_Sinh_Brand.md` của bộ bàn giao. Giữ: tai tam giác rất lớn dựng đứng (lòng tai hồng nâu), lông ngắn nâu vàng, mắt tròn sẫm có catchlight, mũi đen, mõm thuôn, nếp dọc giữa trán; ba biểu cảm gốc: cười há miệng, nhìn nghiêm nhẹ, nháy mắt.
 
-## Prompt dựng nhân vật (dùng với công cụ tạo ảnh, đính kèm ảnh gốc)
-Xem nguyên văn trong `02_Kim_Kim_Tien_Sinh_Brand.md` của bộ bàn giao. Yêu cầu giữ: tai tam giác rất lớn dựng đứng (lòng tai hồng nâu), lông ngắn nâu vàng, mắt tròn sẫm có catchlight, mũi đen, mõm thuôn, nếp dọc giữa trán, cổ/thân thanh; ba biểu cảm gốc: cười há miệng, nhìn nghiêm nhẹ, nháy mắt. Áo giao lĩnh chàm cổ thấp, một cuốn sách nhỏ. Không mũ lớn, không râu trắng, không bàn tay người.
-
-## Checklist đầu ra (chưa có → cần làm)
+## Checklist
 | Asset | Trạng thái |
 |---|---|
-| Character sheet (chính diện, 3/4, profile) | chưa có |
-| Portrait nền trong suốt (header/chat) | tạm: ảnh cắt nền gốc |
-| Hero ngồi/chào, test nền sáng/tối | chưa có |
-| 6 biểu cảm cùng tỷ lệ | tạm: 3 ảnh gốc (cười, suy tư, nháy mắt) |
-| App icon master + maskable | chưa có (đang dùng con dấu cũ) |
-| Logo SVG thật (ngang/dọc/đơn sắc) | chưa có |
-| Motion (chớp mắt/gật đầu) + reduced-motion | chưa có |
+| Portrait nền trong suốt | **có** — `src/brand/kimkim.png` |
+| Avatar tròn | **có** — `src/brand/kimkim-avatar.png` |
+| App icon + maskable + apple-touch + favicon | **có** — `public/*.png` |
+| 6 biểu cảm cùng tỷ lệ | chưa có (đang dùng 1 ảnh) |
+| Character sheet / hero minh hoạ | chưa có |
+| Logo SVG (ngang/dọc/đơn sắc) | chưa có — hiện dùng avatar + chữ |
+| Motion (chớp mắt/gật đầu) | chưa có |
 | Manifest | `src/brand/assets.manifest.json` |
-
-Khi có asset thật: đặt vào `src/brand/` (không phải `local/`), cập nhật `mascotAssets.ts` và manifest, đổi `public/icon*`.

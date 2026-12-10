@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { Mascot } from '../brand/Mascot'
-import { IcCalendar, IcCoin, IcHexagram, IcNext, IcPair, IcPillars, IcSearch, IcStar, IcBook } from '../design-system/icons'
+import { IcCalendar, IcCoin, IcHexagram, IcNext, IcPair, IcPillars, IcSearch, IcStar, IcBook, IcSun } from '../design-system/icons'
 import { dayInfo, WEEKDAYS } from '../engines/almanac'
 import { KIND_LABEL, useJournal } from '../journal/journal'
 import { profileLabel } from '../profiles/profiles'
@@ -18,6 +18,7 @@ const TOOLS = [
   { to: '/la-so/bat-tu', icon: IcPillars, title: 'Bát Tự', sub: 'Bốn trụ, nhật chủ' },
   { to: '/kham-pha/kinh-dich', icon: IcHexagram, title: 'Gieo quẻ', sub: 'Ba đồng xu' },
   { to: '/lich/chon-ngay', icon: IcSearch, title: 'Chọn ngày', sub: 'Theo việc cần làm' },
+  { to: '/la-so/chiem-tinh', icon: IcSun, title: 'Chiêm tinh', sub: 'Bản đồ sao' },
   { to: '/la-so/tuong-hop', icon: IcPair, title: 'Tương hợp', sub: 'So hai hồ sơ' },
   { to: '/kham-pha/xin-xam', icon: IcCoin, title: 'Xin xăm', sub: 'Bộ xăm KimKim' },
   { to: '/lich', icon: IcCalendar, title: 'Lịch âm', sub: 'Ngày, tiết khí' },
@@ -79,13 +80,17 @@ export default function Home() {
             </>
           ) : (
             <section className="word" aria-labelledby="cold-h">
-              <div className="word-kicker"><Mascot size={30} mood="wink" /> Lời tiên sinh</div>
-              <h2 id="cold-h">Ta chưa biết bạn là ai</h2>
-              <p className="word-msg">“{genericDay(today).message}”</p>
+              <div className="word-hero">
+                <div className="word-kicker"><Mascot size={30} mood="wink" /> Lời tiên sinh</div>
+                <h2 id="cold-h">Ta chưa biết bạn là ai</h2>
+                <p className="word-msg">“{genericDay(today).message}”</p>
+              </div>
+              <div className="word-body">
               <p className="small muted">Ngày sinh chỉ lưu trên máy bạn. Không cần tài khoản. Không rõ giờ sinh vẫn tạo được — phần cần giờ sẽ được để ngỏ.</p>
               <div className="btn-row">
                 <Link className="btn btn-primary" to="/la-so/ho-so/moi?next=%2F">Tạo hồ sơ của tôi</Link>
                 <Link className="btn btn-ghost" to="/?mau=1">Xem thử với hồ sơ mẫu</Link>
+              </div>
               </div>
             </section>
           )}
