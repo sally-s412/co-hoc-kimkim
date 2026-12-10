@@ -21,7 +21,7 @@ main.page.wide { max-width: 1180px; }
   height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: var(--safe-b);
   background: var(--card);
   border-top: 1px solid var(--line);
-  box-shadow: 0 -4px 18px rgba(48, 43, 38, 0.06);
+  box-shadow: 0 -4px 18px rgba(21, 36, 61, 0.06);
 }
 .bottom-nav a {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -101,12 +101,12 @@ main.page.wide { max-width: 1180px; }
 .badge-ngoc { background: var(--ngoc-tint); color: var(--ngoc-deep); border-color: transparent; }
 .badge-dong { background: var(--dong-tint); color: var(--dong-text); border-color: transparent; }
 
-.notice { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--r-2); background: var(--dong-tint); color: var(--ink); border: 1px solid #e0cba0; }
+.notice { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--r-2); background: var(--dong-tint); color: var(--ink); border: 1px solid var(--hairline); }
 .notice svg { width: 22px; height: 22px; flex: none; color: var(--dong-text); margin-top: 2px; }
 .notice p:last-child { margin: 0; }
-.notice-son { background: var(--son-tint); border-color: #e3bcb0; }
+.notice-son { background: var(--son-tint); border-color: var(--hairline); }
 .notice-son svg { color: var(--son); }
-.notice-ngoc { background: var(--ngoc-tint); border-color: #bcd1c5; }
+.notice-ngoc { background: var(--ngoc-tint); border-color: var(--hairline); }
 .notice-ngoc svg { color: var(--ngoc); }
 
 /* ——— Forms ——— */
@@ -115,7 +115,7 @@ main.page.wide { max-width: 1180px; }
 .field .hint { font-size: var(--fs-small); color: var(--ink-2); }
 .field .err { font-size: var(--fs-small); color: var(--son-deep); font-weight: 600; }
 .input, select.input, textarea.input {
-  width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--line-strong); background: #fffdf8; font-size: 1rem;
+  width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--line-strong); background: var(--surface); font-size: 1rem;
 }
 textarea.input { min-height: 96px; resize: vertical; line-height: 1.5; }
 .input:focus { outline: none; border-color: var(--ngoc); box-shadow: 0 0 0 3px var(--ngoc-tint); }
@@ -148,7 +148,7 @@ details.disclosure[open] > summary::after { transform: rotate(-135deg); }
 details.disclosure > .disc-body { padding: 0 2px 16px; }
 
 /* ——— Sheet (bottom sheet mobile / side panel desktop) ——— */
-.sheet-backdrop { position: fixed; inset: 0; background: rgba(48, 43, 38, 0.42); z-index: 60; animation: fade 0.2s var(--ease); }
+.sheet-backdrop { position: fixed; inset: 0; background: rgba(21, 36, 61, 0.42); z-index: 60; animation: fade 0.2s var(--ease); }
 .sheet {
   position: fixed; z-index: 61; left: 0; right: 0; bottom: 0; max-height: 88dvh; overflow: auto; overscroll-behavior: contain;
   background: var(--card); border-radius: 20px 20px 0 0; padding: 8px 20px calc(24px + var(--safe-b));
@@ -216,7 +216,7 @@ a.list-item:hover { background: var(--paper-2); }
   background: var(--card); border: 1px solid var(--line); text-decoration: none; color: var(--ink); overflow: hidden;
 }
 .tool::after { content: ''; position: absolute; right: -14px; bottom: -14px; width: 56px; height: 56px; border-radius: 50%; border: 1px dashed var(--line-strong); }
-.tool:hover { border-color: var(--line-strong); background: #fffaf1; }
+.tool:hover { border-color: var(--line-strong); background: var(--surface-2); }
 .tool svg { width: 30px; height: 30px; color: var(--son); }
 .tool b { font-family: var(--font-serif); font-size: 1.05rem; }
 .tool span { font-size: 0.88rem; color: var(--ink-2); line-height: 1.35; }

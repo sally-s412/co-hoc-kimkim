@@ -58,7 +58,7 @@ export default function XamPage() {
         <PageHead title={`Xăm số ${x.n} · ${x.title}`} eyebrow={`Xin xăm · ${topicLabel}`} back={{ to: '/gieo-que', label: 'Gieo quẻ' }}>
           {draw.question && <p>Điều bạn hỏi: <i>{draw.question}</i></p>}
         </PageHead>
-        <div className="result-layout">
+        <div className="result-layout enter">
           <div className="panel xam-card">
             <span className={`badge ${x.tone === 'Thuận' ? 'badge-ngoc' : x.tone === 'Chờ' ? 'badge-dong' : 'badge-son'}`}>Quẻ {x.tone}</span>
             <blockquote className="verse">
@@ -112,7 +112,7 @@ export default function XamPage() {
     return (
       <>
         <Stage scene="pond" title="Xin xăm KimKim" eyebrow="Ngẫm việc" back={{ to: '/gieo-que', label: 'Gieo quẻ' }}>
-          <p>Một quẻ thơ nhỏ để nghĩ về điều đang bận lòng. Bộ xăm do KimKim sáng tác, không mô phỏng đền chùa nào.</p>
+          <p>Một quẻ thơ nhỏ cho điều đang bận lòng. Bộ xăm do KimKim sáng tác.</p>
         </Stage>
         <div className="panel stack">
           <div className="field">

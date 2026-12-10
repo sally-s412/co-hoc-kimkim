@@ -56,7 +56,7 @@ export function AboutPage() {
       <PageHead title="Giới thiệu" eyebrow="KimKim Cổ Học" />
       <section className="panel reading">
         <div className="kk-greet" style={{ marginBottom: 12 }}>
-          <Seal size={48} />
+          <Seal size={36} />
           <p style={{ margin: 0 }}>KimKim là người dẫn đường nhỏ trong sân đình — không phải thầy bói, không phải thần linh. KimKim giúp bạn đọc các phương pháp cổ học một cách dễ hiểu và tự suy ngẫm.</p>
         </div>
         <p>Ứng dụng gom Tử Vi, Bát Tự, Kinh Dịch, xin xăm, lịch âm và chọn ngày vào một nơi, trình bày như tri thức truyền thống để tham khảo — không khẳng định tương lai, không thay thế tư vấn y tế, pháp lý, tài chính hay tâm lý. Phần bói toán không phải là giáo lý của tôn giáo nào. Bối cảnh "làng KimKim" là hư cấu.</p>

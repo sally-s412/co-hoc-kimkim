@@ -23,7 +23,7 @@ export function StatusBadges({ insight, profile }: { insight: Insight; profile: 
 }
 
 /** Thẻ "Lời tiên sinh": tiêu đề, lời nhắn, nên làm/tránh, câu hỏi chiêm nghiệm, căn cứ mở rộng. */
-export function WordCard({ insight, profile, kicker, compact }: { insight: Insight; profile: Profile; kicker?: string; compact?: boolean }) {
+export function WordCard({ insight, profile, kicker, compact, flat }: { insight: Insight; profile: Profile; kicker?: string; compact?: boolean; flat?: boolean }) {
   const toast = useToast()
   const [note, setNote] = useState('')
   const [noting, setNoting] = useState(false)
@@ -58,10 +58,10 @@ export function WordCard({ insight, profile, kicker, compact }: { insight: Insig
     toast('Đã lưu vào Nhật ký chiêm nghiệm.')
   }
   return (
-    <section className="word" aria-labelledby={`w-${insight.id}`}>
+    <section className={`word ${flat ? 'word-flat' : ''}`} aria-labelledby={`w-${insight.id}`}>
       <div className="word-hero">
         <div className="word-kicker">
-          <Mascot size={30} mood="smile" /> {kicker ?? PERIOD_KICKER[insight.period]}
+          <span className="mascot-enter" key={insight.id}><Mascot size={30} mood="smile" /></span> {kicker ?? PERIOD_KICKER[insight.period]}
         </div>
         <h2 id={`w-${insight.id}`}>{insight.title}</h2>
         <p className="word-msg">“{insight.message}”</p>

@@ -45,7 +45,7 @@ export default function MaiHoaPage() {
     return (
       <>
         <Stage scene="pond" title="Mai Hoa Dịch Số" eyebrow="Ngẫm việc" back={{ to: '/gieo-que', label: 'Gieo quẻ' }}>
-          <p>Lập quẻ từ chính khoảnh khắc bạn hỏi — hoặc từ hai con số chợt nghĩ ra. Không cần đồng xu: mọi thứ tính bằng số Tiên Thiên.</p>
+          <p>Lập quẻ từ khoảnh khắc bạn hỏi, hoặc từ hai con số chợt nghĩ ra.</p>
         </Stage>
         <div className="panel stack">
           <div className="field">
@@ -106,7 +106,7 @@ export default function MaiHoaPage() {
       <PageHead title={P.full} eyebrow={`Mai Hoa · hào ${r.moving} động`} back={{ to: '/gieo-que', label: 'Gieo quẻ' }}>
         {cast.question && <p>Câu hỏi: <i>{cast.question}</i></p>}
       </PageHead>
-      <div className="result-layout">
+      <div className="result-layout enter">
         <div className="panel stack" style={{ alignItems: 'center' }}>
           <div className="hex-pair mh-trio">
             <figure>

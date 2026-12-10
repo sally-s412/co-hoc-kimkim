@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { IcBack, IcClose, IcInfo, IcWarn } from './icons'
 import { Seal } from './art'
@@ -45,15 +45,28 @@ export function PageHead({ title, eyebrow, back, children }: { title: string; ey
 }
 
 // ——— Sheet (không lồng nhau: chỉ mở 1 sheet một lúc) ———
+export const prefersReducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
+  const [closing, setClosing] = useState(false)
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  // Đóng có chuyển động: chạy hiệu ứng trượt xuống rồi mới gỡ sheet (giảm chuyển động → đóng ngay).
+  const requestClose = useCallback(() => {
+    if (prefersReducedMotion()) return closeRef.current()
+    setClosing((c) => {
+      if (!c) window.setTimeout(() => closeRef.current(), 230)
+      return true
+    })
+  }, [])
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
-    ref.current?.focus()
+    ref.current?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') requestClose()
       if (e.key === 'Tab' && ref.current) {
-        const f = ref.current.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+        const f = ref.current.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')
         if (!f.length) return
         const first = f[0], last = f[f.length - 1]
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
@@ -61,22 +74,26 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       }
     }
     document.addEventListener('keydown', onKey)
-    const ov = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    // khoá cuộn trang nền nhưng giữ nguyên vị trí (iOS)
+    const y = window.scrollY
+    const b = document.body.style
+    const saved = { overflow: b.overflow, position: b.position, top: b.top, width: b.width }
+    Object.assign(b, { overflow: 'hidden', position: 'fixed', top: `-${y}px`, width: '100%' })
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ov
-      prev?.focus?.()
+      Object.assign(b, saved)
+      window.scrollTo(0, y)
+      prev?.focus?.({ preventScroll: true })
     }
-  }, [onClose])
+  }, [requestClose])
   return (
     <>
-      <div className="sheet-backdrop" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} ref={ref} tabIndex={-1}>
+      <div className={`sheet-backdrop ${closing ? 'closing' : ''}`} onClick={requestClose} />
+      <div className={`sheet ${closing ? 'closing' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref} tabIndex={-1}>
         <div className="sheet-grip" />
         <div className="sheet-head">
           <h2>{title}</h2>
-          <button className="icon-btn" onClick={onClose} aria-label="Đóng">
+          <button className="icon-btn" onClick={requestClose} aria-label="Đóng">
             <IcClose />
           </button>
         </div>
@@ -95,14 +112,51 @@ export function Notice({ tone = 'dong', children }: { tone?: 'dong' | 'son' | 'n
   )
 }
 
-export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { id: T; label: string }[]; onChange: (v: T) => void; label: string }) {
+export function Segmented<T extends string>({ value, options, onChange, label, block }: { value: T; options: { id: T; label: string }[]; onChange: (v: T) => void; label: string; block?: boolean }) {
+  const wrap = useRef<HTMLDivElement>(null)
+  const [thumb, setThumb] = useState<{ x: number; w: number } | null>(null)
+  const [ready, setReady] = useState(false)
+  useLayoutEffect(() => {
+    const el = wrap.current
+    if (!el) return
+    const measure = () => {
+      const on = el.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')
+      if (on) setThumb({ x: on.offsetLeft - 4, w: on.offsetWidth })
+    }
+    measure()
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    ro?.observe(el)
+    return () => ro?.disconnect()
+  }, [value, options.length])
+  useEffect(() => {
+    if (thumb && !ready) requestAnimationFrame(() => setReady(true))
+  }, [thumb, ready])
   return (
-    <div className="segmented" role="group" aria-label={label}>
+    <div className={`segmented ${block ? 'segmented-block' : ''}`} role="group" aria-label={label} ref={wrap}>
+      {thumb && <span className="seg-thumb" aria-hidden="true" style={{ width: thumb.w, transform: `translateX(${thumb.x}px)`, transition: ready ? undefined : 'none' }} />}
       {options.map((o) => (
         <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)}>
           {o.label}
         </button>
       ))}
+    </div>
+  )
+}
+
+/** Khung tự co giãn chiều cao mượt khi nội dung bên trong đổi (không nhảy, không reset cuộn). */
+export function AutoHeight({ children, className }: { children: ReactNode; className?: string }) {
+  const inner = useRef<HTMLDivElement>(null)
+  const [h, setH] = useState<number | undefined>(undefined)
+  useLayoutEffect(() => {
+    const el = inner.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setH(el.offsetHeight))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  return (
+    <div className={`auto-h ${className ?? ''}`} style={{ height: h }}>
+      <div ref={inner}>{children}</div>
     </div>
   )
 }

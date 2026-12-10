@@ -119,7 +119,7 @@ export default function CompatPage() {
   return (
     <>
       <Stage scene="pair" title="Tương hợp" eyebrow="Hiểu mình" back={{ to: '/la-so', label: 'Lá số' }}>
-        <p>So hai người qua từng phương pháp riêng. Không có "điểm phần trăm" — chỉ có lý do cụ thể và gợi ý trò chuyện.</p>
+        <p>So hai người qua từng phương pháp — không chấm điểm, chỉ lý do cụ thể và gợi ý trò chuyện.</p>
       </Stage>
       {!shown || !results ? (
         <div className="stack">
