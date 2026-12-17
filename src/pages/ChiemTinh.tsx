@@ -1,3 +1,4 @@
+import { usePrimaryProfile } from '../insight/usePrimary'
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Disclosure, MethodBox, Notice, Segmented, SourceTag, Stage, useToast } from '../design-system/ui'
@@ -96,7 +97,8 @@ function Wheel({ chart }: { chart: WesternChart }) {
 
 export default function ChiemTinhPage() {
   const [sp, setSp] = useSearchParams()
-  const profile = getProfile(sp.get('p'))
+  const { profile: primary } = usePrimaryProfile()
+  const profile = getProfile(sp.get('p') ?? primary?.id)
   const toast = useToast()
   const [settings] = useSettings()
   const view = sp.get('xem') === 'van-han' ? 'van-han' : 'goc'

@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Disclosure, MethodBox, Segmented, downloadBlob, useToast } from '../design-system/ui'
 import { useAssistantScreen } from '../ai/assistant'
 import { IcCalendarCheck, IcCar, IcDownload, IcGrad, IcHouse, IcPen, IcPlane, IcPlus, IcRing, IcSave, IcShovel, IcStore } from '../design-system/icons'
@@ -85,7 +85,8 @@ export default function ChonNgayPage() {
   const [purpose, setPurpose] = useState<Purpose>('khai-truong')
   const [span, setSpan] = useState<'30' | '60' | '90'>('30')
   const [start, setStart] = useState(`${today.y}-${pad(today.m)}-${pad(today.d)}`)
-  const [pid, setPid] = useState<string | undefined>(undefined)
+  const [sp] = useSearchParams()
+  const [pid, setPid] = useState<string | undefined>(sp.get('p') ?? undefined)
   const [showAll, setShowAll] = useState(false)
 
   const all = [...profiles, ...SAMPLE_PROFILES]

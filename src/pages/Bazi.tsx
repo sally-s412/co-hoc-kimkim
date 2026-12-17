@@ -1,5 +1,7 @@
+import { usePrimaryProfile } from '../insight/usePrimary'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { ChonNgayLink, ELEMENT_HINT, Takeaway, friendlyBranches } from '../insight/Takeaway'
 import { Disclosure, MethodBox, Notice, Stage, Segmented, SourceTag, useToast, type Explain } from '../design-system/ui'
 import { IcSave, IcShare } from '../design-system/icons'
 import { ProfileGate, ProfilePill } from './Profiles'
@@ -39,7 +41,8 @@ function PillarCol({ title, p, isDay }: { title: string; p: Pillar | null; isDay
 
 export default function BaziPage() {
   const [sp, setSp] = useSearchParams()
-  const pid = sp.get('p') ?? undefined
+  const { profile: primary } = usePrimaryProfile()
+  const pid = sp.get('p') ?? primary?.id ?? undefined
   const profile = getProfile(pid)
   const [boundary, setBoundary] = useState<'23' | '00'>('23')
   const [share, setShare] = useState(false)
@@ -97,6 +100,16 @@ export default function BaziPage() {
         {res.warnings.length > 0 && (
           <div className="stack-sm">{res.warnings.map((w) => <Notice key={w}>{w}</Notice>)}</div>
         )}
+
+        <Takeaway
+          title={`Bạn là ${dm.name} ${dm.element}: "${dmt.image}"`}
+          items={[
+            { k: 'Tính cách gốc:', text: dmt.text },
+            { k: 'Ngũ hành:', text: <>nhiều <b>{strongest.join(', ')}</b>{missing.length ? <>, thiếu <b>{missing.join(', ')}</b>. Theo quy ước cổ, {missing.map((e) => ELEMENT_HINT[e]).join('; ')} giúp cân bằng.</> : ', đủ cả năm hành.'}</> },
+            { k: 'Ngày hợp với bạn:', text: <>ngày {friendlyBranches(res.day.branch).join(', ')} (hợp với nhật chi {res.day.label.split(' ')[1]}). Tránh việc lớn vào ngày xung.</> },
+          ]}
+          actions={<ChonNgayLink profileId={profile?.id} />}
+        />
 
         {/* 1. Tóm lược */}
         <section className="do-sheet sealed" aria-labelledby="bz-sum">

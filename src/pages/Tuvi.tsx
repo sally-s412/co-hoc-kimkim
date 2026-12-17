@@ -1,3 +1,5 @@
+import { usePrimaryProfile } from '../insight/usePrimary'
+import { ChonNgayLink, Takeaway } from '../insight/Takeaway'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Stage, Notice, Segmented, Sheet, MethodBox, Disclosure, SourceTag, useToast, type Explain } from '../design-system/ui'
@@ -108,7 +110,8 @@ function summarize(chart: TuviChart) {
 
 export default function TuviPage() {
   const [sp, setSp] = useSearchParams()
-  const pid = sp.get('p') ?? undefined
+  const { profile: primary } = usePrimaryProfile()
+  const pid = sp.get('p') ?? primary?.id ?? undefined
   const profile = getProfile(pid)
   const [view, setView] = useState<'list' | 'topic' | 'period'>('topic')
   const [topic, setTopic] = useState(TOPICS[0].id)
@@ -197,6 +200,12 @@ export default function TuviPage() {
       {stage}
       <div className="layers">
         {pill}
+
+        <Takeaway
+          title={summaryLine}
+          items={sum.points.slice(0, 3).map((pt) => ({ k: `${pt.title}:`, text: pt.text.split(/(?<=\.)\s/)[0] }))}
+          actions={<ChonNgayLink profileId={profile.id} />}
+        />
 
         {/* 1. Tóm tắt + lý do */}
         <section className="do-sheet sealed" aria-labelledby="tv-sum">

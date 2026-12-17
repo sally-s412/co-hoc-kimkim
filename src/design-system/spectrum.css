@@ -280,3 +280,8 @@
 @media (min-width: 960px) {
   .home-v4 .hv-side { padding-top: 70px; }
 }
+
+/* ——— Form hồ sơ một màn ——— */
+.quick-form { gap: 18px; }
+.pf-preview { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 12px 14px; border-radius: 16px; background: var(--primary-tint); color: var(--text-2); font-size: 0.88rem; }
+.pf-preview b { color: var(--text); }
