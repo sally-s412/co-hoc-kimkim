@@ -233,3 +233,75 @@ export const IcShield = (p: P) => (
     <path d="m9 12 2.2 2.2L15.5 10" />
   </I>
 )
+export const IcCalendarCheck = (p: P) => (
+  <I {...p}>
+    <rect x="4" y="5.5" width="16" height="14.5" rx="2.5" />
+    <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+    <path d="m9 15 2 2 4-4" />
+  </I>
+)
+export const IcHome = (p: P) => (
+  <I {...p}>
+    <path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z" />
+  </I>
+)
+export const IcSparkle = (p: P) => (
+  <I {...p}>
+    <path d="M12 4.5c.6 3.6 1.9 4.9 5.5 5.5-3.6.6-4.9 1.9-5.5 5.5-.6-3.6-1.9-4.9-5.5-5.5 3.6-.6 4.9-1.9 5.5-5.5z" />
+    <path d="M18.5 15.5c.3 1.6.9 2.2 2.5 2.5-1.6.3-2.2.9-2.5 2.5-.3-1.6-.9-2.2-2.5-2.5 1.6-.3 2.2-.9 2.5-2.5z" />
+  </I>
+)
+export const IcHouse = (p: P) => (
+  <I {...p}>
+    <path d="M3.5 11 12 4.5l8.5 6.5" />
+    <path d="M6 9.5V20h12V9.5" />
+    <path d="M10 20v-5h4v5" />
+  </I>
+)
+export const IcRing = (p: P) => (
+  <I {...p}>
+    <circle cx="12" cy="14" r="6" />
+    <path d="m9.5 4.5 2.5 3 2.5-3" />
+  </I>
+)
+export const IcPen = (p: P) => (
+  <I {...p}>
+    <path d="M14.5 5.5 18.5 9.5 9 19H5v-4z" />
+    <path d="M4 21h16" />
+  </I>
+)
+export const IcCar = (p: P) => (
+  <I {...p}>
+    <path d="M5 16v-4l2-5h10l2 5v4" />
+    <path d="M3.5 12h17M4 16h16v2.5H4z" />
+    <circle cx="7.5" cy="14" r=".6" />
+    <circle cx="16.5" cy="14" r=".6" />
+  </I>
+)
+export const IcShovel = (p: P) => (
+  <I {...p}>
+    <path d="M14 4.5 19.5 10" />
+    <path d="M16.8 7.2 9.5 14.5" />
+    <path d="M9.5 14.5 6 18a2.1 2.1 0 0 1-3-3l3.5-3.5z" />
+  </I>
+)
+export const IcPlane = (p: P) => (
+  <I {...p}>
+    <path d="M3 12.5 21 5l-4.5 15-4-6.5z" />
+    <path d="m12.5 13.5 4-4.5" />
+  </I>
+)
+export const IcGrad = (p: P) => (
+  <I {...p}>
+    <path d="m2.5 9.5 9.5-4.5 9.5 4.5-9.5 4.5z" />
+    <path d="M6.5 11.5V16c3 2.2 8 2.2 11 0v-4.5" />
+    <path d="M21.5 9.5v5" />
+  </I>
+)
+export const IcStore = (p: P) => (
+  <I {...p}>
+    <path d="M4 9.5 5.5 4.5h13L20 9.5" />
+    <path d="M4 9.5c0 1.4 1.1 2.5 2.7 2.5s2.6-1.1 2.6-2.5c0 1.4 1.1 2.5 2.7 2.5s2.7-1.1 2.7-2.5c0 1.4 1 2.5 2.6 2.5S20 10.9 20 9.5" />
+    <path d="M5.5 12v8h13v-8M10 20v-4.5h4V20" />
+  </I>
+)

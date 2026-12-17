@@ -22,6 +22,7 @@ import './pages/pages.css'
 import './design-system/nepviet.css'
 import './design-system/theme.css'
 import './pages/home.css'
+import './design-system/spectrum.css'
 import App from './App'
 
 createRoot(document.getElementById('root')!).render(
