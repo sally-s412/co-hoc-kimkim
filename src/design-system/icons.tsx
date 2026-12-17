@@ -227,3 +227,9 @@ export const IcClock = (p: P) => (
     <path d="M12 7.5V12l3 2" />
   </I>
 )
+export const IcShield = (p: P) => (
+  <I {...p}>
+    <path d="M12 3.5 5 6.2v5.3c0 4.3 2.9 7.6 7 9 4.1-1.4 7-4.7 7-9V6.2z" />
+    <path d="m9 12 2.2 2.2L15.5 10" />
+  </I>
+)

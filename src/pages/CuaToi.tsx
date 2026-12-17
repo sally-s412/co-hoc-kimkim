@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import { SyncPanel } from '../sync/SyncPanel'
+import { AccountCard } from '../auth/AccountCard'
+import { Disclosure } from '../design-system/ui'
 import { Link } from 'react-router-dom'
 import { mascotPortrait } from '../brand/mascotAssets'
 import { IcBook, IcChart, IcGlossary, IcInfo, IcNext, IcPerson, IcPlus } from '../design-system/icons'
@@ -24,6 +26,8 @@ export default function CuaToiPage() {
         <h1>Của tôi</h1>
         <p className="sub">Hồ sơ, nhật ký, giao diện và quyền riêng tư.</p>
       </header>
+
+      <AccountCard />
 
       {profile && !profile.sample ? (
         <div className="me-card">
@@ -62,8 +66,9 @@ export default function CuaToiPage() {
         <Link className="row" to="/so-tay"><IcBook /><span className="grow">Nhật ký chiêm nghiệm<small>{journal.length} mục đã lưu · lá số, quẻ, vận trình, ghi chú</small></span><IcNext width={18} /></Link>
       </div>
 
-      <div className="group-title">Đồng bộ</div>
-      <SyncPanel />
+      <Disclosure title="Cách khác: đồng bộ bằng mã (không cần tài khoản)">
+        <SyncPanel />
+      </Disclosure>
 
       <div className="group-title">Giao diện & thời gian</div>
       <div className="group">
@@ -88,7 +93,7 @@ export default function CuaToiPage() {
         <div className="row" style={{ cursor: 'default' }}>
           <IcInfo />
           <span className="grow">
-            Không có tài khoản. Hồ sơ, nhật ký và lời nhắn nằm trong trình duyệt này; chỉ khi bạn bật Đồng bộ, chúng mới được gửi đi — và được mã hoá trên máy trước khi gửi, máy chủ không đọc được.
+            Chưa đăng nhập thì hồ sơ chỉ nằm trên máy này. Khi đăng nhập, hồ sơ được mã hoá trên máy trước khi lưu lên máy chủ; tài khoản không có tên, email hay số điện thoại.
             <small>Chia sẻ mặc định ẩn giờ/ngày/nơi sinh. KimKim AI (nếu bật) chỉ nhận hồ sơ bạn cho phép.</small>
           </span>
         </div>

@@ -259,3 +259,15 @@ main.page { position: relative; } /* không đặt z-index: sheet bên trong ph�
 }
 .side-foot a { display: flex; align-items: center; min-height: 44px; }
 select.input, .input { min-height: 44px; }
+
+/* ——— Thẻ tài khoản ——— */
+.account-card { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: center; padding: 16px; margin: 0 0 18px; border-radius: 22px; background: var(--surface); border: 1px solid var(--hairline); box-shadow: var(--shadow-1); }
+.account-card .account-ico { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--primary-tint); color: var(--primary); }
+.account-card.on .account-ico { background: var(--good-tint); color: var(--good); }
+.account-card .account-ico svg { width: 24px; height: 24px; }
+.account-main { display: grid; gap: 2px; min-width: 0; }
+.account-main b { font-size: 1.02rem; }
+.account-main small { color: var(--text-2); font-size: 0.86rem; line-height: 1.45; }
+.account-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.account-actions .btn { min-height: 44px; flex: 1 1 140px; }
+.account-card > .notice, .account-note { grid-column: 1 / -1; margin: 0; }
