@@ -14,6 +14,7 @@ const ok = (c, m) => { if (c) { pass++; console.log('PASS', m); } else { fail++;
     p.on('pageerror', (e) => errs.push(e.message));
     return p;
   };
+  const openSync = async (p) => { await p.waitForTimeout(300); const d = p.locator('details.disclosure', { has: p.locator('.sync-panel') }); if (!(await d.evaluate((e) => e.open))) await d.locator('summary').click(); };
   const A = await device();
   const Bd = await device();
   if (process.env.DEBUG) {
@@ -31,7 +32,7 @@ const ok = (c, m) => { if (c) { pass++; console.log('PASS', m); } else { fail++;
   });
   await A.reload();
   await A.waitForTimeout(500);
-  await A.goto(B + '#/cua-toi');
+  await A.goto(B + '#/cua-toi'); await openSync(A);
   await A.waitForTimeout(800);
   await A.click('button:has-text("Bật đồng bộ")');
   const code = (await A.locator('.sync-code').innerText()).trim();
@@ -42,7 +43,7 @@ const ok = (c, m) => { if (c) { pass++; console.log('PASS', m); } else { fail++;
   ok(reqs.length > 0 && !reqs.some((x) => x.includes('Lan') || x.includes('1995')), 'Dữ liệu gửi lên không chứa tên/ngày sinh dạng rõ');
 
   // Máy B: nhập mã → nhận hồ sơ
-  await Bd.goto(B + '#/cua-toi');
+  await Bd.goto(B + '#/cua-toi'); await openSync(Bd);
   await Bd.waitForTimeout(800);
   await Bd.click('button:has-text("Nhập mã từ máy khác")');
   await Bd.fill('#sync-code', code.toLowerCase().replace(/-/g, ' '));
@@ -61,7 +62,7 @@ const ok = (c, m) => { if (c) { pass++; console.log('PASS', m); } else { fail++;
   await Bd.waitForTimeout(400);
   await Bd.click('button:has-text("Lưu")');
   await Bd.waitForTimeout(4500); // tự đồng bộ sau ~3 giây
-  await A.goto(B + '#/cua-toi');
+  await A.goto(B + '#/cua-toi'); await openSync(A);
   await A.waitForTimeout(500);
   await A.click('button:has-text("Đồng bộ ngay")');
   await A.waitForTimeout(1500);
@@ -75,7 +76,7 @@ const ok = (c, m) => { if (c) { pass++; console.log('PASS', m); } else { fail++;
   await A.click('button[aria-label^="Xoá Lan"]');
   await A.click('button:has-text("Xoá?")');
   await A.waitForTimeout(4500);
-  await Bd.goto(B + '#/cua-toi');
+  await Bd.goto(B + '#/cua-toi'); await openSync(Bd);
   await Bd.waitForTimeout(500);
   await Bd.click('button:has-text("Đồng bộ ngay")');
   await Bd.waitForTimeout(1500);
@@ -89,7 +90,7 @@ const ok = (c, m) => { if (c) { pass++; console.log('PASS', m); } else { fail++;
 
   // Mã sai: không tạo kho mới
   const C = await device();
-  await C.goto(B + '#/cua-toi');
+  await C.goto(B + '#/cua-toi'); await openSync(C);
   await C.waitForTimeout(800);
   await C.click('button:has-text("Nhập mã từ máy khác")');
   await C.fill('#sync-code', 'ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ');
@@ -98,13 +99,13 @@ const ok = (c, m) => { if (c) { pass++; console.log('PASS', m); } else { fail++;
   ok(await C.getByText(/Không tìm thấy dữ liệu cho mã này/).count() > 0 && await C.getByText('Đồng bộ nhiều máy · đang bật').count() === 0, 'Mã gõ sai: báo không tìm thấy, không tạo kho mới');
 
   // Xoá kho trên máy chủ từ A → B báo đã bị xoá
-  await A.goto(B + '#/cua-toi');
+  await A.goto(B + '#/cua-toi'); await openSync(A);
   await A.waitForTimeout(500);
   await A.click('button:has-text("Xoá bản trên máy chủ")');
   await A.click('button:has-text("Xác nhận xoá trên máy chủ")');
   await A.waitForTimeout(1200);
   ok(await A.getByText('Bật đồng bộ').count() > 0, 'Máy A: xoá kho trên máy chủ, tự tắt đồng bộ');
-  await Bd.goto(B + '#/cua-toi');
+  await Bd.goto(B + '#/cua-toi'); await openSync(Bd);
   await Bd.waitForTimeout(500);
   await Bd.click('button:has-text("Đồng bộ ngay")');
   await Bd.waitForTimeout(1200);

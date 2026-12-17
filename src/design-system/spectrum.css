@@ -37,9 +37,9 @@
   --shadow-glass: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 12px 30px rgba(16, 24, 40, 0.1);
 
   /* thẻ chính (hero) — xanh hoàng gia rực như ảnh tham chiếu, giống nhau ở hai chế độ */
-  --hero: radial-gradient(120% 90% at 100% 0%, rgba(110, 150, 255, 0.55) 0%, rgba(110, 150, 255, 0) 55%), linear-gradient(150deg, #1a2d8a 0%, #2443c4 55%, #3560e0 100%);
+  --hero: radial-gradient(120% 90% at 100% 0%, rgba(110, 150, 255, 0.55) 0%, rgba(110, 150, 255, 0) 55%), linear-gradient(150deg, #1a2d8a 0%, #2443c4 55%, #2f58d6 100%);
   --hero-text: #ffffff;
-  --hero-text-2: #d6e1ff;
+  --hero-text-2: #e4ebff;
 
   /* phổ màu chức năng: màu đậm (icon, chữ lớn) · màu chữ nhỏ · nền nhạt */
   --c-blue: #2f6bf0; --c-blue-text: #1f53c9; --c-blue-tint: #eaf1ff;
@@ -267,7 +267,7 @@
 .hero-main:focus-visible, .hero-ring:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 12px; }
 .hero-ring { position: relative; z-index: 1; display: grid; justify-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hero-ring > small { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--hero-text-2); }
-.hero-card .badge-demo { background: rgba(255, 255, 255, 0.18); color: #fff; border-color: transparent; }
+.hero-card .badge-demo { background: rgba(10, 20, 70, 0.28); color: #fff; border-color: transparent; }
 .hero-cold { grid-template-columns: 1fr; cursor: default; }
 .hero-cold .hero-main { cursor: default; }
 .hero-btn { background: #fff; color: #1e3aaf; border: 0; font-weight: 800; }
@@ -285,3 +285,8 @@
 .quick-form { gap: 18px; }
 .pf-preview { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 12px 14px; border-radius: 16px; background: var(--primary-tint); color: var(--text-2); font-size: 0.88rem; }
 .pf-preview b { color: var(--text); }
+
+/* Tương phản tối (qa-ui): chữ trên nền gradient sáng hơn */
+:root[data-theme='dark'] .reflect b { color: #b9ccff; }
+:root[data-theme='dark'] .word-kicker,
+:root[data-theme='dark'] .big3-item small { color: #c3cbe0; }

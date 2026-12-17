@@ -21,6 +21,7 @@ npx vite preview   # xem bản dựng
 - `vercel.json` build Vite ra `dist/`; thư mục `api/` là các Vercel Function dùng lại đúng `server/handler.mjs` và `server/sync.mjs` qua `server/vercel-adapter.mjs` (Request → Response chuẩn Web).
 - App và `/api` chung tên miền → **không cần** `VITE_KIMKIM_API` hay `KIMKIM_ALLOWED_ORIGINS` (máy chủ tự cho phép cùng tên miền, vẫn chặn trang khác).
 - Biến môi trường (Vercel › Project › Settings › Environment Variables): `GEMINI_API_KEY` (tự nhập, không dán vào chat/commit). Đồng bộ: gắn **Upstash Redis** trong Vercel › Storage/Marketplace → Vercel tự đặt `KV_REST_API_URL`/`KV_REST_API_TOKEN` (hoặc `UPSTASH_REDIS_REST_URL`/`_TOKEN`), máy chủ nhận cả hai. Đổi biến xong cần **Redeploy**.
+- **Đăng nhập passkey** (`/api/auth/*`, `server/auth.mjs`) dùng chung Redis đó, không cần biến mới. Tuỳ chọn: `AUTH_RATE_PER_10MIN` (mặc định 40/IP), `AUTH_RATE_PER_DAY`, `AUTH_DAILY_CAP`, `KIMKIM_RP_NAME`. Passkey gắn với tên miền: đổi tên miền thì passkey cũ không dùng được.
 - Ghi đồng bộ dùng script Lua kiểm tra phiên bản nguyên khối trong Redis (an toàn khi nhiều bản function chạy song song). Kho không được ghi trong 400 ngày tự hết hạn.
 - Giới hạn tốc độ nằm trong bộ nhớ từng bản function → chỉ là lớp chặn mềm trên Vercel.
 - Thử trên máy giống Vercel: `npm run build && SYNC_DIR=/tmp/kk-sync node scripts/vercel-local.mjs` (cổng 4173) rồi chạy `scripts/e2e-*.cjs`.
@@ -66,6 +67,7 @@ Frontend: build với `VITE_KIMKIM_API=https://<máy-chủ-ai>`. Không đặt �
 Chạy thử cục bộ: `GEMINI_API_KEY=… node server/index.mjs` rồi `npm run dev` (Vite proxy `/api` → :8787).
 
 ## Kiểm thử
+- E2E (cần app chạy ở :4173, ví dụ `SYNC_DIR=/tmp/kk-sync AUTH_RATE_PER_10MIN=500 node scripts/vercel-local.mjs`): `scripts/e2e-smoke.cjs`, `scripts/e2e-sync.cjs`, `scripts/e2e-auth.cjs` (authenticator ảo của Chromium, `PRF=0` để thử chế độ không PRF), `scripts/qa-ui.cjs` (23 trang × 360/390/430/1280 × sáng/tối: tràn ngang, vùng chạm ≥ 44px, tương phản AA tính từ màu thật).
 - `src/engines/reference.test.ts` — đối chiếu **nguồn độc lập** (lịch công bố, mốc can chi, lá số công bố, bảng giáo khoa Tử Vi/Tứ Hoá, Văn Vương).
 - `src/engines/engines.test.ts` — nhất quán nội bộ (đổi qua lại, cấu trúc bảng…).
 - `src/engines/fixes.test.ts` — hồi quy cho các lỗi đã sửa.

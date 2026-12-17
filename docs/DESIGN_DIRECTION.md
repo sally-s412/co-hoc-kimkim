@@ -81,3 +81,29 @@ Vòng % là **điểm có trọng số**. Nó không phải xác suất hay "ph�
 Thập thần chưa được tính, vì chưa có phép xác định dụng thần.
 
 Mọi điểm đều mở được bảng cách tính. Bảng liệt kê từng yếu tố và tổng, và tổng phải khớp với số trên vòng (E2E có kiểm tra).
+
+## KimKim Spectrum (17/12/2026)
+
+Góp ý: màu đơn điệu, nhiều chữ, khó tìm chức năng, tạo hồ sơ rườm rà, kết quả khó hiểu.
+
+- **Màu:** nền trung tính (#F4F5F9 / #0B1020), một thẻ hero gradient xanh hoàng gia, mỗi chức năng một sắc riêng (`.c-blue/rose/amber/teal/violet/coral` → `--c`, `--c-text`, `--c-tint`) dùng cho ô biểu tượng `.ico-chip`. File: `src/design-system/spectrum.css` (nạp cuối).
+- **Menu 5 tab:** Hôm nay · Chọn ngày · Lá số · Gieo quẻ · Tôi. Trang Lá số và Gieo quẻ là lưới ô màu; "Khám phá" bỏ, chuyển về Lá số.
+- **Hôm nay:** thẻ hero (lời tiên sinh + vòng độ thuận), Nên làm / Nên tránh một dòng, 4 lối tắt, cột "Tuần này" 7 ngày, lĩnh vực dạng ô, giờ tốt. Bộ chọn Ngày/Tuần/Tháng chỉ còn ở Vận trình.
+- **Tạo hồ sơ:** một màn (ngày sinh dương/âm, giờ biết/khoảng/không rõ, giới tính, tên); nơi sinh và giờ mặt trời thật nằm trong "tuỳ chọn nâng cao". Lá số tự mở theo hồ sơ chính.
+- **Kết quả:** Bát Tự và Tử Vi có thẻ "Tóm tắt cho bạn" (2–3 ý + nút chọn ngày hợp) trước phần chi tiết.
+- **Tương phản:** `node scripts/qa-ui.cjs` đo trong trình duyệt (ghép lớp rgba, nền gradient lấy điểm màu kém nhất). Đã chỉnh `--hero-text-2` #E4EBFF, điểm cuối gradient #2F58D6, `--el-tho` #8A6628.
+
+## Chọn ngày theo lá số (`src/insight/pickDays.ts`)
+
+1. Lọc theo việc (8 việc: khai trương, ký hợp đồng, xuất hành, cưới hỏi, về nhà mới, động thổ, mua xe/nhà, thi/phỏng vấn) bằng bảng Trực tốt/xấu, Hoàng/Hắc đạo, Tam nương, Nguyệt kỵ, và xung tuổi (`src/engines/almanac.ts`).
+2. Nếu hồ sơ có Bát Tự: thêm tiêu chí nhật chi (lục hợp/tam hợp là tốt; xung/hình/hại là xấu) và điểm Độ thuận `kk-thuan-1.0`.
+3. Xếp hạng theo: mức (Rất hợp / Cân nhắc / Nên tránh), số tiêu chí tốt trừ xấu, độ thuận, ngày sớm hơn.
+
+KimKim AI dùng cùng hàm này (`find_dates`, trả `do_thuan`).
+
+## Đăng nhập passkey
+
+- Tài khoản chỉ giữ **mã đồng bộ**. Hồ sơ vẫn nằm trong kho đồng bộ mã hoá đầu-cuối như trước.
+- Nếu trình duyệt có WebAuthn PRF, mã được bọc AES-GCM bằng khoá suy từ PRF. Máy chủ không đọc được mã; UI ghi "mã hoá đầu-cuối".
+- Nếu không có PRF, máy chủ giữ mã dạng thường; UI ghi rõ "mã hoá trên máy chủ".
+- Phiên là token ngẫu nhiên, chỉ lưu sha256, hạn 30 ngày. Thử thách chỉ dùng một lần, hạn 5 phút. Kiểm tra origin cho mọi bước đăng ký/đăng nhập.

@@ -24,16 +24,11 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
   await p.reload(); await p.waitForTimeout(600);
   const n = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('kimkim.v1.insights.v1'))).length);
   ok(n === 2, 'Sửa giờ sinh → bản tính mới, bản cũ được giữ (' + n + ' bản)');
-  // Bộ chọn kỳ trên Home: đổi nội dung thật + URL, không cuộn lại đầu trang
-  await p.evaluate(() => window.scrollTo(0, 300)); const y0 = await p.evaluate(() => scrollY)
-  await p.getByRole('group', { name: 'Kỳ' }).getByRole('button', { name: 'Tháng' }).click(); await p.waitForTimeout(450);
-  ok(p.url().includes('ky=month') && await p.locator('.month-grid .mg-day').count() >= 28 && await p.evaluate(() => scrollY) === y0, 'Home: chọn Tháng → lịch tháng, URL ?ky=month, giữ vị trí cuộn');
-  await p.getByRole('group', { name: 'Kỳ' }).getByRole('button', { name: 'Tuần' }).click(); await p.waitForTimeout(450);
-  ok(await p.locator('.hv-period .week-strip a').count() === 7 && /Tổng quan tuần này/.test(await p.locator('#dom-h').innerText()), 'Home: chọn Tuần → dải 7 ngày + tổng quan tuần');
-  await p.getByRole('group', { name: 'Kỳ' }).getByRole('button', { name: 'Ngày' }).click(); await p.waitForTimeout(450);
-  ok(await p.locator('.hstrip-track .hour').count() === 12, 'Home: chọn Ngày → 12 giờ trong ngày');
+  // Tuần này trên Home: 7 ngày, chạm mở Vận trình ngày đó
+  ok(await p.locator('.week7 a').count() === 7, 'Home: dải Tuần này có 7 ngày');
+  ok(await p.locator('.hv-hours .hstrip-track .hour').count() === 12, 'Home: 12 giờ trong ngày');
   // Lĩnh vực → sheet giải thích, Esc đóng và trả focus
-  await p.locator('.domain').first().click(); await p.waitForTimeout(400);
+  await p.locator('.dom-grid .domain').first().click(); await p.waitForTimeout(400);
   ok(await p.locator('.sheet .theme-sheet').isVisible(), 'Chạm lĩnh vực mở phần giải thích');
   await p.keyboard.press('Escape'); await p.waitForTimeout(700);
   ok(await p.locator('.sheet').count() === 0 && await p.evaluate(() => document.activeElement?.classList.contains('domain')), 'Esc đóng sheet có chuyển động, focus trở lại hàng đã chạm');
@@ -77,7 +72,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
   await p.goto(B + '#/kham-pha/kinh-dich'); await p.waitForTimeout(400);
   ok(await p.locator('.bottom-nav a.active').innerText() === 'Gieo quẻ', 'Kinh Dịch thuộc tab Gieo quẻ');
   await p.goto(B + '#/so-tay'); await p.waitForTimeout(300);
-  ok(await p.locator('.bottom-nav a.active').innerText() === 'Của tôi', 'Sổ tay thuộc tab Của tôi');
+  ok(await p.locator('.bottom-nav a.active').innerText() === 'Tôi', 'Sổ tay thuộc tab Tôi');
   // tab bar không che nội dung cuối trang
   await p.goto(B + '#/van-trinh?ky=week'); await p.waitForTimeout(500);
   await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(300);

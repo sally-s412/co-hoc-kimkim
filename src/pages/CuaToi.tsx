@@ -9,11 +9,16 @@ import { TZ_OPTIONS, useSettings, type ThemePref } from '../lib/settings'
 import { profileLabel, profileSummary } from '../profiles/profiles'
 import { useJournal } from '../journal/journal'
 import { usePrimaryProfile } from '../insight/usePrimary'
+import { useStored } from '../lib/storage'
+import { CONFIG_KEY } from '../sync/sync'
+import { SESSION_KEY } from '../auth/passkey'
 
 export default function CuaToiPage() {
   const [s, patch] = useSettings()
   const { profile, own } = usePrimaryProfile()
   const [journal] = useJournal()
+  const [syncCfg] = useStored<unknown>(CONFIG_KEY, null)
+  const [session] = useStored<unknown>(SESSION_KEY, null)
   useEffect(() => {
     document.title = 'Của tôi · KimKim Cổ Học'
   }, [])
@@ -66,7 +71,7 @@ export default function CuaToiPage() {
         <Link className="row" to="/so-tay"><IcBook /><span className="grow">Nhật ký chiêm nghiệm<small>{journal.length} mục đã lưu · lá số, quẻ, vận trình, ghi chú</small></span><IcNext width={18} /></Link>
       </div>
 
-      <Disclosure title="Cách khác: đồng bộ bằng mã (không cần tài khoản)">
+      <Disclosure title="Cách khác: đồng bộ bằng mã (không cần tài khoản)" open={!!syncCfg && !session}>
         <SyncPanel />
       </Disclosure>
 
