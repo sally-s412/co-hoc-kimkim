@@ -12,7 +12,8 @@ import { tuviFor } from '../profiles/tuviFor'
 import { TUVI_METHOD } from '../engines/tuviMethod'
 import { BAZI_METHOD } from '../engines/bazi'
 import { LUNAR_METHOD } from '../engines/lunar'
-import { ALMANAC_METHOD, PURPOSES, dayInfo, searchDates, type Purpose } from '../engines/almanac'
+import { ALMANAC_METHOD, PURPOSES, dayInfo, type Purpose } from '../engines/almanac'
+import { pickDays, rankDays } from '../insight/pickDays'
 import { compareByBazi, compareByYear, CONTEXTS, type CompatContext } from '../engines/compat'
 import { castResult, ICHING_METHOD, trigramsOf, type LineValue } from '../engines/iching'
 import { HEXAGRAMS, LINE_POSITIONS, LINE_POSITION_MEANINGS, LINE_SOURCE } from '../content/hexagrams'
@@ -194,22 +195,22 @@ function findDates(input: { purpose: Purpose; start_date: string; end_date: stri
   const span = daysBetween(a, b) + 1
   if (span < 1) return { ok: false, error: 'Ngày kết thúc phải sau ngày bắt đầu.' }
   if (span > 90) return { ok: false, error: 'Khoảng tìm tối đa 90 ngày.' }
-  let birthYear: number | undefined
   let who: string | undefined
+  let prof: Profile | undefined
   if (input.profile_id) {
     const p = sharedProfile(input.profile_id, env)
     if (typeof p === 'string') return { ok: false, error: p }
     const r = resolveProfile(p)
-    if (r.ok) { birthYear = r.lunar.y; who = `${env.labelOf(p)} (tuổi ${r.yearCanChi})` }
+    if (r.ok) { prof = p; who = `${env.labelOf(p)} (tuổi ${r.yearCanChi}, xét cả nhật chi Bát Tự)` }
   }
-  const all = searchDates({ d: a.d, m: a.m, y: a.y }, span, input.purpose, birthYear)
-  const order = { 'nhieu-thuan': 0, 'can-nhac': 1, 'nen-tranh': 2 } as const
-  const ranked = [...all].sort((x, y) => order[x.tier] - order[y.tier] || y.goodCount - x.goodCount || x.badCount - y.badCount)
+  const all = pickDays({ start: { d: a.d, m: a.m, y: a.y }, days: span, purpose: input.purpose, profile: prof })
+  const ranked = rankDays(all)
   const fmt = (c: (typeof all)[number]) => ({
     date: iso(c.info.solar.year, c.info.solar.month, c.info.solar.day),
     lunar: `${c.info.lunar.day}/${c.info.lunar.month}${c.info.lunar.leap ? 'N' : ''}`,
     can_chi: c.info.dayCanChi,
     tier: c.tier,
+    do_thuan: c.score,
     conflicting_criteria: c.conflict,
     criteria: c.criteria.map((x) => `${x.effect === 'good' ? '+' : x.effect === 'bad' ? '−' : '·'} ${x.label}: ${x.explain}`),
   })

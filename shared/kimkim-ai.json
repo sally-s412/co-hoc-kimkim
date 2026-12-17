@@ -59,11 +59,11 @@
     },
     {
       "name": "find_dates",
-      "description": "Tìm ngày cho một việc (khai-truong, xuat-hanh, cuoi-hoi, nhap-trach) trong khoảng tối đa 90 ngày. Mỗi ngày kèm các tiêu chí thuận/cần tránh và lý do; có thể xét xung/hợp tuổi nếu có profile_id đã chia sẻ. Không có tỷ lệ may mắn.",
+      "description": "Tìm ngày cho một việc (khai-truong, xuat-hanh, cuoi-hoi, nhap-trach, ky-ket, dong-tho, mua-sam, thi-cu) trong khoảng tối đa 90 ngày. Mỗi ngày kèm các tiêu chí thuận/cần tránh và lý do; có thể xét xung/hợp tuổi nếu có profile_id đã chia sẻ. Không có tỷ lệ may mắn.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "purpose": { "type": "string", "enum": ["khai-truong", "xuat-hanh", "cuoi-hoi", "nhap-trach"] },
+          "purpose": { "type": "string", "enum": ["khai-truong", "xuat-hanh", "cuoi-hoi", "nhap-trach", "ky-ket", "dong-tho", "mua-sam", "thi-cu"] },
           "start_date": { "type": "string", "pattern": "^(19|20|21)\\d{2}-\\d{2}-\\d{2}$" },
           "end_date": { "type": "string", "pattern": "^(19|20|21)\\d{2}-\\d{2}-\\d{2}$" },
           "profile_id": { "type": "string", "pattern": "^[a-z0-9-]{1,40}$" }

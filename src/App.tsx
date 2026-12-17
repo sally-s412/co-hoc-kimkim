@@ -1,10 +1,10 @@
 import { Suspense, lazy, useEffect, type ReactElement, type ReactNode, type SVGProps } from 'react'
-import { HashRouter, Route, Routes, useLocation, Link } from 'react-router-dom'
-import { IcChat, IcExplore, IcHexagram, IcPerson, IcSun, IcToday } from './design-system/icons'
+import { HashRouter, Navigate, Route, Routes, useLocation, Link } from 'react-router-dom'
+import { IcCalendarCheck, IcChart, IcChat, IcHexagram, IcPerson, IcToday } from './design-system/icons'
 import { Seal } from './design-system/art'
 import { ToastProvider } from './design-system/ui'
 import Home from './pages/Home'
-import { ExploreHub, GieoQueHub, LasoHub, LichHub } from './pages/Hubs'
+import { GieoQueHub, LasoHub, LichHub } from './pages/Hubs'
 import VanTrinhPage from './pages/VanTrinh'
 import CuaToiPage from './pages/CuaToi'
 import { useApplyTheme } from './lib/settings'
@@ -25,22 +25,22 @@ import { AssistantProvider, useAssistant } from './ai/assistant'
 import { AssistantPanel } from './ai/AssistantPanel'
 import KimKimPage from './pages/KimKim'
 
-type TabId = 'home' | 'van' | 'kham' | 'gieo' | 'me'
+type TabId = 'home' | 'chon' | 'laso' | 'gieo' | 'me'
 const NAV: { id: TabId; to: string; label: string; icon: (p: SVGProps<SVGSVGElement>) => ReactElement }[] = [
   { id: 'home', to: '/', label: 'Hôm nay', icon: IcToday },
-  { id: 'van', to: '/van-trinh', label: 'Vận trình', icon: IcSun },
-  { id: 'kham', to: '/kham-pha', label: 'Khám phá', icon: IcExplore },
+  { id: 'chon', to: '/lich/chon-ngay', label: 'Chọn ngày', icon: IcCalendarCheck },
+  { id: 'laso', to: '/la-so', label: 'Lá số', icon: IcChart },
   { id: 'gieo', to: '/gieo-que', label: 'Gieo quẻ', icon: IcHexagram },
-  { id: 'me', to: '/cua-toi', label: 'Của tôi', icon: IcPerson },
+  { id: 'me', to: '/cua-toi', label: 'Tôi', icon: IcPerson },
 ]
 
 /** Tab đang hoạt động theo đường dẫn — giữ mọi route cũ, chỉ đổi cách nhóm. */
 function tabOf(pathname: string): TabId {
-  if (pathname === '/') return 'home'
-  if (pathname.startsWith('/van-trinh')) return 'van'
-  if (pathname.startsWith('/gieo-que') || pathname.startsWith('/kham-pha/xin-xam') || (pathname.startsWith('/kham-pha/kinh-dich') && !pathname.includes('thu-vien'))) return 'gieo'
-  if (pathname.startsWith('/cua-toi') || pathname.startsWith('/so-tay') || pathname.startsWith('/la-so/ho-so') || pathname.startsWith('/gioi-thieu')) return 'me'
-  return 'kham'
+  if (pathname === '/' || pathname.startsWith('/van-trinh')) return 'home'
+  if (pathname.startsWith('/lich')) return 'chon'
+  if (pathname.startsWith('/gieo-que') || pathname.startsWith('/kham-pha/xin-xam') || pathname.startsWith('/kham-pha/kinh-dich')) return 'gieo'
+  if (pathname.startsWith('/cua-toi') || pathname.startsWith('/so-tay') || pathname.startsWith('/la-so/ho-so') || pathname.startsWith('/gioi-thieu') || pathname.startsWith('/thuat-ngu') || pathname.startsWith('/kimkim')) return 'me'
+  return 'laso'
 }
 
 function ScrollTop() {
@@ -132,7 +132,7 @@ export default function App() {
             <Route path="/van-trinh" element={<VanTrinhPage />} />
             <Route path="/gieo-que" element={<GieoQueHub />} />
             <Route path="/cua-toi" element={<CuaToiPage />} />
-            <Route path="/kham-pha" element={<ExploreHub />} />
+            <Route path="/kham-pha" element={<Navigate to="/la-so" replace />} />
             <Route path="/kham-pha/kinh-dich" element={<IChingPage />} />
             <Route path="/gieo-que/mai-hoa" element={<Suspense fallback={<div className="empty"><div className="spinner" style={{ margin: '0 auto' }} /></div>}><MaiHoaPage /></Suspense>} />
             <Route path="/kham-pha/kinh-dich/thu-vien" element={<HexagramLibrary />} />

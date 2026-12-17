@@ -166,12 +166,16 @@ export function nextDay(d: number, m: number, y: number): [number, number, numbe
 export const WEEKDAYS = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy']
 
 // ——— Chọn ngày ———
-export type Purpose = 'khai-truong' | 'xuat-hanh' | 'cuoi-hoi' | 'nhap-trach'
+export type Purpose = 'khai-truong' | 'xuat-hanh' | 'cuoi-hoi' | 'nhap-trach' | 'ky-ket' | 'dong-tho' | 'mua-sam' | 'thi-cu'
 export const PURPOSES: { id: Purpose; label: string; desc: string; good: string[]; bad: string[] }[] = [
   { id: 'khai-truong', label: 'Khai trương', desc: 'Mở cửa hàng, bắt đầu kinh doanh, ra mắt dự án.', good: ['Mãn', 'Thành', 'Khai'], bad: ['Phá', 'Nguy', 'Bế'] },
   { id: 'xuat-hanh', label: 'Xuất hành', desc: 'Lên đường đi xa, chuyến đi đầu năm, công tác.', good: ['Kiến', 'Thành', 'Khai'], bad: ['Phá', 'Chấp', 'Bế'] },
   { id: 'cuoi-hoi', label: 'Cưới hỏi', desc: 'Dạm ngõ, ăn hỏi, lễ cưới.', good: ['Định', 'Thành', 'Khai'], bad: ['Phá', 'Nguy', 'Bế'] },
   { id: 'nhap-trach', label: 'Nhập trạch', desc: 'Về nhà mới, chuyển văn phòng.', good: ['Định', 'Thành', 'Khai'], bad: ['Phá', 'Nguy', 'Bế'] },
+  { id: 'ky-ket', label: 'Ký hợp đồng', desc: 'Ký kết, giao dịch, nhận việc mới.', good: ['Định', 'Thành', 'Mãn'], bad: ['Phá', 'Nguy', 'Bế'] },
+  { id: 'dong-tho', label: 'Động thổ, sửa nhà', desc: 'Khởi công, sửa chữa, đổ móng.', good: ['Thành', 'Định', 'Chấp'], bad: ['Nguy', 'Bế', 'Phá'] },
+  { id: 'mua-sam', label: 'Mua xe, tài sản lớn', desc: 'Mua xe, nhà, thiết bị đắt tiền.', good: ['Thành', 'Mãn', 'Thu'], bad: ['Phá', 'Nguy', 'Bế'] },
+  { id: 'thi-cu', label: 'Thi cử, phỏng vấn', desc: 'Đi thi, phỏng vấn, thuyết trình quan trọng.', good: ['Kiến', 'Khai', 'Thành'], bad: ['Phá', 'Nguy', 'Bế'] },
 ]
 
 export interface Criterion {

@@ -8,6 +8,7 @@ import { extname, join, normalize, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHandler } from './handler.mjs'
 import { createSyncHandler, redisEnv } from './sync.mjs'
+import { createAuthHandler } from './auth.mjs'
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const PORT = Number(process.env.PORT || 8787)
@@ -16,6 +17,7 @@ const SERVE_STATIC = process.env.SERVE_STATIC === '1'
 
 const handler = createHandler({ env: process.env })
 const syncHandler = createSyncHandler({ env: process.env })
+const authHandler = createAuthHandler({ env: process.env })
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -47,6 +49,7 @@ async function serveStatic(req, res) {
 
 createServer(async (req, res) => {
   if (req.url?.startsWith('/api/sync/')) return syncHandler(req, res)
+  if (req.url?.startsWith('/api/auth/')) return authHandler(req, res)
   if (req.url?.startsWith('/api/')) return handler(req, res)
   if (SERVE_STATIC) return serveStatic(req, res)
   res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('KimKim AI API')
