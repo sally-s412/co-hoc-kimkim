@@ -3,6 +3,9 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Disclosure, PageHead, Segmented, useToast } from '../design-system/ui'
 import { IcEdit, IcPerson, IcPlus, IcTrash } from '../design-system/icons'
 import { PLACES } from '../engines/tz'
+
+const VN_PLACES = PLACES.filter((p) => p.country === 'VN')
+const ABROAD_PLACES = PLACES.filter((p) => p.country !== 'VN')
 import { daysInSolarMonth } from '../engines/lunar'
 import {
   APPROX_OPTIONS, SAMPLE_PROFILES, deleteProfile, getProfile, profileLabel, profileSummary, resolveProfile, saveProfile, tuviReadiness, useProfiles,
@@ -172,6 +175,7 @@ export function ProfileEditor() {
     }
   })()
   const [d, setD] = useState<Draft>(() => saved0?.d ?? (existing && !existing.sample ? { ...existing } : emptyDraft()))
+  const placeNow = PLACES.find((p) => p.id === d.placeId)?.now
   const [touched, setTouched] = useState(false)
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }))
   // Giữ dữ liệu đang nhập khi quay lại / tải lại trang (chỉ trong phiên của tab này)
@@ -293,15 +297,22 @@ export function ProfileEditor() {
           <input id="f-name" className="input" maxLength={40} value={d.name} onChange={(e) => set('name', e.target.value)} placeholder="Ví dụ: Tôi, Mẹ, Lan" />
         </div>
 
-        <Disclosure title="Nơi sinh và tuỳ chọn nâng cao">
+        <div className="field">
+          <label htmlFor="f-place">Nơi sinh <span className="muted small">(tỉnh, thành lúc sinh)</span></label>
+          <select id="f-place" className="input" value={d.placeId} onChange={(e) => set('placeId', e.target.value)}>
+            <optgroup label="Việt Nam · 63 tỉnh, thành">
+              {VN_PLACES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </optgroup>
+            <optgroup label="Nước ngoài">
+              {ABROAD_PLACES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              <option value="other">Nơi khác…</option>
+            </optgroup>
+          </select>
+          {placeNow && <p className="small muted" style={{ margin: '4px 0 0' }}>Nay thuộc {placeNow} (sau sáp nhập 2025).</p>}
+        </div>
+
+        <Disclosure title="Tuỳ chọn nâng cao" open={d.placeId === 'other'}>
           <div className="stack">
-            <div className="field">
-              <label htmlFor="f-place">Nơi sinh (để biết múi giờ)</label>
-              <select id="f-place" className="input" value={d.placeId} onChange={(e) => set('placeId', e.target.value)}>
-                {PLACES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                <option value="other">Nơi khác…</option>
-              </select>
-            </div>
             {d.placeId === 'other' && (
               <div className="row-2">
                 <div className="field">
